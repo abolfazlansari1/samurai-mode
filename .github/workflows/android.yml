@@ -29,8 +29,12 @@ jobs:
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           java -version
-          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
-          test -d /usr/lib/android-sdk
+          godot --version
+          ls -lah "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
+          test -d /usr/lib/android-sdk/platform-tools
+          test -d /usr/lib/android-sdk/platforms
 
       - name: Prepare output
         run: mkdir -p build
