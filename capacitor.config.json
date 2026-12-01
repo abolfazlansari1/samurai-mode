@@ -1,0 +1,9 @@
+{
+  "appId": "com.abolfazl.samuraishadow",
+  "appName": "Samurai Shadow",
+  "webDir": "www",
+  "backgroundColor": "#090b13",
+  "android": {
+    "allowMixedContent": false
+  }
+}

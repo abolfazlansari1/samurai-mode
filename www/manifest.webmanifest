@@ -1,0 +1,12 @@
+{
+  "name": "Samurai Shadow",
+  "short_name": "Samurai Shadow",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090b13",
+  "theme_color": "#090b13",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

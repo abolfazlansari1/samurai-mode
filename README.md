@@ -1,0 +1,25 @@
+# Samurai Shadow
+
+2D samurai action game for Android with a 3D look: layered parallax backgrounds, depth fog, light rays, a perspective floor and foreground silhouettes. Everything (graphics, music, sound effects) is generated in code, so there are no asset files.
+
+- 4 stages with a boss each: Ronin Master, Oni Warlord, Shadow Ninja, Crimson Shogun
+- 3-hit combo, air attack, dash with invulnerability, block and perfect parry, Crescent Wave special
+- Red glow on an enemy means an unblockable attack. Dash or jump.
+- Touch controls (floating stick on the left, buttons on the right) and keyboard (A/D move, W/Space jump, J attack, K dash, L block, U special, Esc pause)
+- English and Persian UI, difficulty levels, saved progress
+
+## Download
+
+Latest APK: https://github.com/abolfazlansari1/samurai-mode/releases/latest/download/SamuraiShadow.apk
+
+Allow installing from unknown sources on the phone, then open the file.
+
+## Play in a browser
+
+```
+npm run serve
+```
+
+## Build
+
+The `Build APK` workflow builds a debug-signed APK on every push to the `samurai-shadow` branch and publishes it as a GitHub Release. Locally: `npm ci && npx cap add android && python3 scripts/patch-android.py && cd android && ./gradlew assembleDebug` (needs JDK 21 and the Android SDK).
