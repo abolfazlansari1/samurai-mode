@@ -50,6 +50,13 @@ jobs:
             git -C "$GITHUB_WORKSPACE" push
           fi
 
+      - name: Configure signing password
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SAMURAI_KEY_PASSWORD }}
+        run: |
+          test -n "$SIGNING_PASSWORD"
+          sed -i "s|package/keystore/release_password=.*|package/keystore/release_password=\"$SIGNING_PASSWORD\"|" export_presets.cfg
+
       - name: Prepare output
         run: mkdir -p build
 
