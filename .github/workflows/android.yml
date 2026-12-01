@@ -51,7 +51,6 @@ jobs:
       - name: Verify APK
         run: |
           test -s build/SamuraiMode-debug.apk
-          file build/SamuraiMode-debug.apk
           unzip -t build/SamuraiMode-debug.apk >/dev/null
 
       - name: Upload APK
