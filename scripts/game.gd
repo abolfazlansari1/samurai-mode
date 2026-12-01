@@ -286,8 +286,8 @@ func _draw_button(center: Vector2, radius: float, label: String, kind: String, a
 func _draw_controls() -> void:
     draw_rect(Rect2(0, 565, VIEW_W, 155), Color(0.025, 0.035, 0.05, 0.45))
     draw_line(Vector2(0, 565), Vector2(VIEW_W, 565), Color(0.78, 0.66, 0.49, 0.22), 1)
-    _draw_button(Vector2(84, 635), 39, "MOVE", "left", Color("#7d9d9a"), touch_left)
-    _draw_button(Vector2(181, 635), 39, "MOVE", "right", Color("#7d9d9a"), touch_right)
+    _draw_button(Vector2(84, 635), 39, "LEFT", "left", Color("#7d9d9a"), touch_left)
+    _draw_button(Vector2(181, 635), 39, "RIGHT", "right", Color("#7d9d9a"), touch_right)
     _draw_button(Vector2(958, 630), 48, "ATTACK", "attack", Color("#d76a58"), false)
     _draw_button(Vector2(1080, 635), 41, "DODGE", "dodge", Color("#c99a61"), dodge_pressed)
     _draw_button(Vector2(1195, 635), 41, "GUARD", "guard", Color("#76a8bb"), guard_pressed)
