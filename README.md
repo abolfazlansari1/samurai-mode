@@ -11,3 +11,5 @@ A mobile 2.5D samurai action-adventure built with Godot 4 and GDScript.
 
 ## Development
 The project targets Godot 4. Android export and release signing will be configured in CI. A persistent release keystore must be stored as GitHub Actions secrets; never commit private signing keys or passwords to this repository.
+
+Android builds are generated as installable debug APKs through GitHub Actions.
