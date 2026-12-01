@@ -32,12 +32,6 @@ jobs:
           test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
           test -d /usr/lib/android-sdk
 
-      - name: Install project Android build template
-        run: |
-          mkdir -p android/build
-          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d android/build
-          test -f android/build/build.gradle
-
       - name: Prepare output
         run: mkdir -p build
 
