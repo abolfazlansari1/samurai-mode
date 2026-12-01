@@ -12,7 +12,7 @@ on:
       - '.github/workflows/android.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   android:
@@ -37,36 +37,16 @@ jobs:
           java -version
           test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
 
-      - name: Create persistent test signing key
-        run: |
-          cd "$GITHUB_WORKSPACE"
-          mkdir -p ci
-          if [ ! -f ci/samurai-release.keystore ]; then
-            keytool -genkeypair -v -keystore ci/samurai-release.keystore -storepass "${{ secrets.SAMURAI_STORE_PASSWORD }}" -keypass "${{ secrets.SAMURAI_KEY_PASSWORD }}" -alias samurai -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Samurai Mode, OU=Development, O=Bytenight, L=Kazerun, ST=Fars, C=IR"
-            git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
-            git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$GITHUB_WORKSPACE" add ci/samurai-release.keystore
-            git -C "$GITHUB_WORKSPACE" commit -m "Add persistent test signing key"
-            git -C "$GITHUB_WORKSPACE" push
-          fi
-
-      - name: Configure signing password
-        env:
-          SIGNING_PASSWORD: ${{ secrets.SAMURAI_KEY_PASSWORD }}
-        run: |
-          test -n "$SIGNING_PASSWORD"
-          sed -i "s|package/keystore/release_password=.*|package/keystore/release_password=\"$SIGNING_PASSWORD\"|" export_presets.cfg
-
       - name: Prepare output
         run: mkdir -p build
 
-      - name: Export signed Android APK
-        run: godot --headless --verbose --path . --export-release "Android" build/SamuraiMode.apk
+      - name: Export debug Android APK
+        run: godot --headless --verbose --path . --export-debug "Android" build/SamuraiMode-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Samurai-Mode-Android
-          path: build/SamuraiMode.apk
+          name: Samurai-Mode-Android-debug
+          path: build/SamuraiMode-debug.apk
           if-no-files-found: error
           retention-days: 30
