@@ -28,7 +28,6 @@ jobs:
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          printf '[resource]\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$HOME" > "$HOME/.config/godot/editor_settings-4.tres"
           java -version
           test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
           test -d /usr/lib/android-sdk
@@ -43,7 +42,13 @@ jobs:
         run: mkdir -p build
 
       - name: Export debug Android APK
-        run: godot --headless --verbose --path . --export-debug "Android" build/SamuraiMode-debug.apk
+        run: |
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export ANDROID_HOME=/usr/lib/android-sdk
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          godot --headless --verbose --path . --export-debug "Android" build/SamuraiMode-debug.apk
 
       - name: Verify APK
         run: |
