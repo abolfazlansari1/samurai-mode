@@ -28,7 +28,7 @@ jobs:
           apt-get update
           apt-get install -y openjdk-17-jdk unzip wget
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
-          wget -q https://downloads.tuxfamily.org/godotengine/4.4.1/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          wget --tries=5 --timeout=30 -q https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
