@@ -39,14 +39,15 @@ jobs:
 
       - name: Create persistent test signing key
         run: |
+          cd "$GITHUB_WORKSPACE"
           mkdir -p ci
           if [ ! -f ci/samurai-release.keystore ]; then
-            keytool -genkeypair -v -keystore ci/samurai-release.keystore -storepass samurai-test-2026 -keypass samurai-test-2026 -alias samurai -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Samurai Mode, OU=Development, O=Bytenight, L=Kazerun, ST=Fars, C=IR"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add ci/samurai-release.keystore
-            git commit -m "Add persistent test signing key"
-            git push
+            keytool -genkeypair -v -keystore ci/samurai-release.keystore -storepass "${{ secrets.SAMURAI_STORE_PASSWORD }}" -keypass "${{ secrets.SAMURAI_KEY_PASSWORD }}" -alias samurai -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Samurai Mode, OU=Development, O=Bytenight, L=Kazerun, ST=Fars, C=IR"
+            git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
+            git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$GITHUB_WORKSPACE" add ci/samurai-release.keystore
+            git -C "$GITHUB_WORKSPACE" commit -m "Add persistent test signing key"
+            git -C "$GITHUB_WORKSPACE" push
           fi
 
       - name: Prepare output
