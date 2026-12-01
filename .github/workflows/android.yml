@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Java and Android export templates
+      - name: Install Android export templates and configure automatic debug signing
         run: |
           apt-get update
           apt-get install -y openjdk-17-jdk unzip wget
@@ -32,16 +32,27 @@ jobs:
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
-          mkdir -p "$HOME/.config/godot"
-          printf '[resource]\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\n' > "$HOME/.config/godot/editor_settings-4.tres"
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          printf '[resource]\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$HOME" > "$HOME/.config/godot/editor_settings-4.tres"
           java -version
           test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
+          test -d /usr/lib/android-sdk
+
+      - name: Install project Android build template
+        run: godot --headless --path . --install-android-build-template
 
       - name: Prepare output
         run: mkdir -p build
 
       - name: Export debug Android APK
         run: godot --headless --verbose --path . --export-debug "Android" build/SamuraiMode-debug.apk
+
+      - name: Verify APK
+        run: |
+          test -s build/SamuraiMode-debug.apk
+          file build/SamuraiMode-debug.apk
+          unzip -t build/SamuraiMode-debug.apk >/dev/null
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
