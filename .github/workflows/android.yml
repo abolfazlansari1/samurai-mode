@@ -12,7 +12,7 @@ on:
       - '.github/workflows/android.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -22,14 +22,43 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install Java and Android export templates
+        run: |
+          apt-get update
+          apt-get install -y openjdk-17-jdk unzip wget
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          wget -q https://downloads.tuxfamily.org/godotengine/4.4.1/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          mkdir -p "$HOME/.config/godot"
+          printf '[resource]\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\n' > "$HOME/.config/godot/editor_settings-4.tres"
+          java -version
+          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip"
+
+      - name: Create persistent test signing key
+        run: |
+          mkdir -p ci
+          if [ ! -f ci/samurai-release.keystore ]; then
+            keytool -genkeypair -v -keystore ci/samurai-release.keystore -storepass samurai-test-2026 -keypass samurai-test-2026 -alias samurai -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Samurai Mode, OU=Development, O=Bytenight, L=Kazerun, ST=Fars, C=IR"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ci/samurai-release.keystore
+            git commit -m "Add persistent test signing key"
+            git push
+          fi
+
       - name: Prepare output
         run: mkdir -p build
-      - name: Export Android APK
-        run: godot --headless --verbose --path . --export-debug "Android" build/SamuraiMode-debug.apk
+
+      - name: Export signed Android APK
+        run: godot --headless --verbose --path . --export-release "Android" build/SamuraiMode.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Samurai-Mode-Android
-          path: build/SamuraiMode-debug.apk
+          path: build/SamuraiMode.apk
           if-no-files-found: error
           retention-days: 30
