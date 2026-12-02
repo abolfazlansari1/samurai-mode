@@ -1,7 +1,7 @@
 'use strict';
 /* Unified input: floating touch stick, on-screen buttons, keyboard. */
 const Input = (() => {
-  const ACTS = ['left', 'right', 'jump', 'attack', 'dash', 'block', 'special'];
+  const ACTS = ['left', 'right', 'jump', 'attack', 'dash', 'block', 'special', 'interact', 'heal'];
   const down = {}, pressedAt = {};
   ACTS.forEach(a => { down[a] = false; pressedAt[a] = 0; });
   let stickX = 0, touchUsed = false, onPause = null, onAny = null;
@@ -17,7 +17,7 @@ const Input = (() => {
     KeyJ: 'attack', KeyZ: 'attack',
     KeyK: 'dash', KeyX: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
     KeyL: 'block', KeyC: 'block', ArrowDown: 'block', KeyS: 'block',
-    KeyU: 'special', KeyV: 'special'
+    KeyU: 'special', KeyV: 'special', KeyE: 'interact', KeyQ: 'heal', KeyH: 'heal'
   };
   window.addEventListener('keydown', e => {
     if (onAny) onAny();
@@ -62,14 +62,13 @@ const Input = (() => {
       stickX = Math.abs(nx) < 0.18 ? 0 : nx;
       const kx = Math.max(-RADIUS, Math.min(RADIUS, dx)), ky = Math.max(-RADIUS, Math.min(RADIUS, dy));
       knob().style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
-      if (dy < -RADIUS * 0.9 && !jumpFired) {
-        jumpFired = true; press('jump'); setTimeout(() => release('jump'), 130);
-      } else if (dy > -RADIUS * 0.4) jumpFired = false;
+      if (dy < -RADIUS * 0.85 && !jumpFired) { jumpFired = true; press('jump'); }
+      else if (dy > -RADIUS * 0.45 && jumpFired) { jumpFired = false; release('jump'); }
       e.preventDefault();
     });
     const end = e => {
       if (e.pointerId !== stickId) return;
-      stickId = null; stickX = 0; hideStick();
+      stickId = null; stickX = 0; hideStick(); if (jumpFired) { jumpFired = false; release('jump'); }
     };
     z.addEventListener('pointerup', end);
     z.addEventListener('pointercancel', end);

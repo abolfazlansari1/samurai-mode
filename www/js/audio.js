@@ -26,6 +26,7 @@ const Sound = (() => {
     noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    initAmbience();
     if (musicOn) startScheduler();
   }
 
@@ -82,8 +83,46 @@ const Sound = (() => {
     thunder() { noise({ type: 'lowpass', f0: 900, f1: 60, dur: 2.2, gain: 0.7, attack: 0.05 }); },
     warn() { tone({ type: 'square', f0: 1050, dur: 0.07, gain: 0.07 }); tone({ type: 'square', f0: 1050, dur: 0.07, gain: 0.07, delay: 0.1 }); },
     shock() { tone({ f0: 70, f1: 35, dur: 0.5, gain: 0.7 }); noise({ type: 'lowpass', f0: 700, f1: 80, dur: 0.4, gain: 0.5 }); },
-    tp() { noise({ type: 'bandpass', f0: 2000, f1: 300, q: 2, dur: 0.25, gain: 0.2 }); }
+    step() { noise({ type: theme === 2 ? 'bandpass' : 'lowpass', f0: theme === 2 ? 2600 : 900, f1: 260, q: 0.8, dur: 0.07, gain: theme === 2 ? 0.12 : 0.1 }); },
+    stick() { tone({ type: 'triangle', f0: 520, f1: 240, dur: 0.06, gain: 0.12 }); },
+    tp() { noise({ type: 'bandpass', f0: 2000, f1: 300, q: 2, dur: 0.25, gain: 0.2 }); },
+    ignite() { noise({ type: 'bandpass', f0: 300, f1: 2200, q: 0.6, dur: 0.7, gain: 0.35, attack: 0.1 }); tone({ f0: 196, dur: 1.4, gain: 0.18 }); tone({ f0: 294, dur: 1.6, gain: 0.14, delay: 0.12 }); tone({ f0: 392, dur: 1.8, gain: 0.12, delay: 0.24 }); tone({ f0: 587, dur: 2.0, gain: 0.08, delay: 0.4 }); },
+    rest() { tone({ f0: 330, dur: 1.2, gain: 0.14 }); tone({ f0: 495, dur: 1.4, gain: 0.1, delay: 0.1 }); tone({ f0: 660, dur: 1.6, gain: 0.07, delay: 0.2 }); },
+    heal() { tone({ f0: 440, f1: 880, dur: 0.5, gain: 0.12 }); tone({ f0: 660, f1: 1320, dur: 0.5, gain: 0.08, delay: 0.1 }); },
+    gulp() { tone({ type: 'sine', f0: 240, f1: 130, dur: 0.12, gain: 0.2 }); tone({ type: 'sine', f0: 230, f1: 120, dur: 0.12, gain: 0.2, delay: 0.2 }); },
+    open() { noise({ type: 'lowpass', f0: 600, f1: 200, dur: 0.25, gain: 0.25 }); tone({ f0: 523, dur: 0.3, gain: 0.15, delay: 0.15 }); tone({ f0: 784, dur: 0.5, gain: 0.15, delay: 0.3 }); tone({ f0: 1047, dur: 0.7, gain: 0.12, delay: 0.45 }); },
+    item() { [392, 523, 659, 784, 1047].forEach((f, i) => tone({ f0: f, dur: 1.2, gain: 0.13, delay: i * 0.12 })); },
+    seal() { tone({ type: 'sawtooth', f0: 90, f1: 70, dur: 0.35, gain: 0.2 }); noise({ type: 'lowpass', f0: 400, dur: 0.3, gain: 0.2 }); },
+    door() { noise({ type: 'lowpass', f0: 500, f1: 150, dur: 0.35, gain: 0.3 }); tone({ f0: 110, f1: 80, dur: 0.3, gain: 0.25 }); },
+    coin() { tone({ f0: 1568, dur: 0.08, gain: 0.08 }); tone({ f0: 2093, dur: 0.14, gain: 0.07, delay: 0.05 }); }
   };
+
+
+  // ---------------- ambience: wind bed + per-stage events (crickets, fire crackle)
+  let ambGain = null, ambFilt = null, ambLfo = null, ambTheme = 0;
+  const AMB = [{ f: 520, q: 0.7, g: 0.05 }, { f: 880, q: 0.6, g: 0.055 }, { f: 700, q: 0.5, g: 0.1 }, { f: 260, q: 0.8, g: 0.06 }];
+  function initAmbience() {
+    if (!ctx || ambGain) return;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    ambFilt = ctx.createBiquadFilter(); ambFilt.type = 'bandpass';
+    ambGain = ctx.createGain(); ambGain.gain.value = 0;
+    ambLfo = ctx.createOscillator(); ambLfo.frequency.value = 0.13;
+    const lg = ctx.createGain(); lg.gain.value = 180; ambLfo.connect(lg); lg.connect(ambFilt.frequency);
+    src.connect(ambFilt); ambFilt.connect(ambGain); ambGain.connect(master);
+    src.start(); ambLfo.start();
+  }
+  function setAmbience(on) {
+    if (!ctx || !ambGain) return;
+    const a = AMB[ambTheme] || AMB[0], t = ctx.currentTime;
+    ambFilt.frequency.setTargetAtTime(a.f, t, 0.3); ambFilt.Q.value = a.q;
+    ambGain.gain.setTargetAtTime(on ? a.g * vol.music * 2 : 0, t, 0.5);
+  }
+  function ambEvents() {
+    if (!ctx || !musicOn) return;
+    if (ambTheme === 1 && Math.random() < 0.06) noise({ type: 'highpass', f0: 3200, dur: 0.03 + Math.random() * 0.04, gain: 0.09 * vol.music * 2, bus: master });
+    if (ambTheme === 0 && Math.random() < 0.012) { for (let i = 0; i < 3; i++) tone({ type: 'sine', f0: 4300, f1: 4600, dur: 0.045, gain: 0.025 * vol.music * 2, delay: i * 0.07, bus: master }); }
+    if (ambTheme === 3 && Math.random() < 0.002) noise({ type: 'lowpass', f0: 500, f1: 80, dur: 1.4, gain: 0.08 * vol.music * 2, bus: master, attack: 0.3 });
+  }
 
   // ---------------- music ----------------
   const BPM = [74, 82, 66, 88];
@@ -152,6 +191,7 @@ const Sound = (() => {
   }
   function schedule() {
     if (!ctx || !musicOn) return;
+    ambEvents();
     const sixteenth = 60 / BPM[theme] / 4;
     while (nextT < ctx.currentTime + 0.2) {
       playStep(step, nextT);
@@ -173,12 +213,12 @@ const Sound = (() => {
   return {
     init,
     play(name) { if (ctx && fx[name]) { try { fx[name](); } catch (e) { /* ignore */ } } },
-    startMusic(t) { theme = t; musicOn = true; intensity = 0; if (ctx) { stopScheduler(); startScheduler(); } },
-    stopMusic() { musicOn = false; stopScheduler(); },
+    startMusic(t) { theme = t; ambTheme = t; musicOn = true; intensity = 0; if (ctx) { stopScheduler(); startScheduler(); setAmbience(true); } },
+    stopMusic() { musicOn = false; stopScheduler(); setAmbience(false); },
     setIntensity(i) { intensity = i; },
     setVolumes(s, m) {
       vol.sfx = s; vol.music = m;
-      if (ctx) { sfxBus.gain.value = s; musBus.gain.value = m * 0.55; }
+      if (ctx) { sfxBus.gain.value = s; musBus.gain.value = m * 0.55; if (musicOn) setAmbience(true); }
     },
     setVibrate(v) { vibrateOn = v; },
     vibrate(ms) { if (vibrateOn && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } },

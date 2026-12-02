@@ -22,31 +22,64 @@
     <button class="btn b-jump" data-act="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg></button>
     <button class="btn b-dash" data-act="dash" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
     <button class="btn b-block" data-act="block" aria-label="Block"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button>
+    <button class="btn b-heal" data-act="heal" aria-label="Heal"><svg viewBox="0 0 24 24"><path d="M12 3v3M10 6h4M12 6c-4 1-6 4-6 8 0 4 2.5 7 6 7s6-3 6-7c0-4-2-7-6-8z"/></svg><b id="heal-n">3</b></button>
+    <button class="btn b-interact" data-act="interact" aria-label="Interact"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M6 19h12"/></svg></button>
     <button class="btn b-special" data-act="special" aria-label="Special"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></button>
   </div>
 </div>
 
 <button id="btn-pause" class="hidden" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 <div id="toast"></div>
+<div id="dialog"></div>
 
 <div id="screens">
-  <section id="screen-loading" class="screen on"><div class="loader"></div></section>
+  <section id="screen-loading" class="screen on">
+    <div class="load-box">
+      <div class="load-title">SAMURAI SHADOW</div>
+      <div class="loadbar"><i id="load-fill"></i></div>
+      <div class="load-msg" id="load-msg" data-i18n="loading"></div>
+      <button class="mbtn small hidden" id="load-retry" data-i18n="reload"></button>
+    </div>
+  </section>
 
   <section id="screen-menu" class="screen">
     <div class="menu-col">
       <div class="logo"><span class="sun"></span><h1>SAMURAI<br>SHADOW</h1></div>
       <div class="menu-list">
-        <button class="mbtn primary" data-action="play" data-i18n="play"></button>
+        <button class="mbtn primary" id="menu-continue" data-action="continue" data-i18n="continue"></button>
+        <button class="mbtn" data-action="newgame" data-i18n="newGame"></button>
         <button class="mbtn" data-action="settings" data-i18n="settings"></button>
         <button class="mbtn" data-action="help" data-i18n="help"></button>
       </div>
     </div>
   </section>
 
-  <section id="screen-stages" class="screen">
-    <h2 data-i18n="chooseStage"></h2>
-    <div id="stage-grid"></div>
-    <button class="mbtn small" data-action="menu" data-i18n="back"></button>
+  <section id="screen-confirm" class="screen dim">
+    <div class="panel">
+      <h2 data-i18n="newGame"></h2>
+      <p class="endtext" data-i18n="confirmNew"></p>
+      <button class="mbtn primary" data-action="newgame-yes" data-i18n="yes"></button>
+      <button class="mbtn" data-action="newgame-no" data-i18n="no"></button>
+    </div>
+  </section>
+
+  <section id="screen-rest" class="screen dim">
+    <div class="panel rest">
+      <div class="rest-head"><div><small data-i18n="bonfire"></small><h2 id="rest-title"></h2></div><div class="rest-sp"><i></i><span id="rest-spirit">0</span></div></div>
+      <div class="rest-cols">
+        <div><h3 data-i18n="offerings"></h3><div id="rest-up" class="ups"></div></div>
+        <div><h3 data-i18n="travel"></h3><div id="rest-travel" class="travel"></div></div>
+      </div>
+      <button class="mbtn primary" data-action="rest-close" data-i18n="leave"></button>
+    </div>
+  </section>
+
+  <section id="screen-map" class="screen dim">
+    <div class="panel wide mappanel">
+      <h2 data-i18n="map"></h2>
+      <div class="map-wrap"><canvas id="map-canvas" width="690" height="350"></canvas><div id="journal"></div></div>
+      <button class="mbtn small" data-action="map-back" data-i18n="back"></button>
+    </div>
   </section>
 
   <section id="screen-settings" class="screen">
@@ -77,6 +110,8 @@
         <li><b data-i18n="hBlock"></b><span data-i18n="hBlockT"></span></li>
         <li><b data-i18n="hDash"></b><span data-i18n="hDashT"></span></li>
         <li><b data-i18n="hSpecial"></b><span data-i18n="hSpecialT"></span></li>
+        <li><b data-i18n="hHeal"></b><span data-i18n="hHealT"></span></li>
+        <li><b data-i18n="hRest"></b><span data-i18n="hRestT"></span></li>
         <li><b data-i18n="hRed"></b><span data-i18n="hRedT"></span></li>
       </ul>
       <button class="mbtn small" data-action="back-from-help" data-i18n="back"></button>
@@ -87,31 +122,9 @@
     <div class="panel">
       <h2 data-i18n="paused"></h2>
       <button class="mbtn primary" data-action="resume" data-i18n="resume"></button>
-      <button class="mbtn" data-action="restart" data-i18n="restart"></button>
+      <button class="mbtn" data-action="map" data-i18n="map"></button>
       <button class="mbtn" data-action="pause-settings" data-i18n="settings"></button>
       <button class="mbtn" data-action="quit" data-i18n="quit"></button>
-    </div>
-  </section>
-
-  <section id="screen-over" class="screen dim">
-    <div class="panel">
-      <h2 class="bad" data-i18n="defeated"></h2>
-      <div id="over-stats" class="stats"></div>
-      <button class="mbtn primary" data-action="retry" data-i18n="retry"></button>
-      <button class="mbtn" data-action="restart" data-i18n="restart"></button>
-      <button class="mbtn" data-action="quit" data-i18n="quit"></button>
-    </div>
-  </section>
-
-  <section id="screen-clear" class="screen dim">
-    <div class="panel wide">
-      <h2 class="good" data-i18n="stageClear"></h2>
-      <div class="grade-wrap"><div id="clear-grade" class="grade">S</div><div id="clear-stats" class="stats"></div></div>
-      <div class="row-btns">
-        <button class="mbtn primary" id="btn-next" data-action="next" data-i18n="next"></button>
-        <button class="mbtn" data-action="restart" data-i18n="restart"></button>
-        <button class="mbtn" data-action="quit" data-i18n="quit"></button>
-      </div>
     </div>
   </section>
 
@@ -119,7 +132,8 @@
     <div class="panel wide">
       <h2 class="good" data-i18n="gameWon"></h2>
       <p class="endtext" data-i18n="gameWonT"></p>
-      <button class="mbtn primary" data-action="quit" data-i18n="quit"></button>
+      <button class="mbtn primary" data-action="end-continue" data-i18n="keepExploring"></button>
+      <button class="mbtn" data-action="quit" data-i18n="quit"></button>
     </div>
   </section>
 </div>
@@ -131,6 +145,7 @@
 <script src="js/art.js"></script>
 <script src="js/rig.js"></script>
 <script src="js/data.js"></script>
+<script src="js/world.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
 </body>

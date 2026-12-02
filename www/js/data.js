@@ -126,5 +126,14 @@ const Data = (() => {
     }
   ];
 
-  return { pal, ENEMY, BOSS, STAGES };
+  // characters are drawn larger than the original tuning: scale bodies and melee reach together
+  const SC = 1.3;
+  for (const grp of [ENEMY, BOSS]) for (const k in grp) {
+    const d = grp[k]; d.scale *= SC; d.speed *= 1.1; if (d.engage) d.engage *= SC;
+    for (const a of d.attacks) {
+      if (a.reach) { a.reach *= SC; if (a.range < 250) a.range *= SC; }
+      if (a.lunge) a.lunge *= 1.15;
+    }
+  }
+  return { pal, ENEMY, BOSS, STAGES, SC };
 })();

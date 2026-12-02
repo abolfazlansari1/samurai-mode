@@ -3,10 +3,9 @@
    Everything is pre-rendered once per stage into tileable canvases. */
 const Art = (() => {
   const H = 540, LW = 1280, M = 70, FT = 392;
-  let RES = 1, T = null, TI = 0;
-  const L = {};
+  let T = null, TI = 0, BI = 0, Q = 1, buildTok = 0, curLights = null;
+  let L = {};
   const amb = [];
-  let rays = null, vig = null, moonSpr = null;
   let flash = 0, nextFlash = 5;
 
   // ---------- helpers
@@ -20,15 +19,21 @@ const Art = (() => {
     return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
   }
   function rgba(c, a) { const v = hex(c); return `rgba(${v[0]},${v[1]},${v[2]},${a})`; }
-  function mk(w, h) {
+  function mk(w, h, res) {
+    res = res || 1;
     const c = document.createElement('canvas');
-    c.width = Math.ceil(w * RES); c.height = Math.ceil(h * RES);
-    const g = c.getContext('2d'); g.scale(RES, RES);
+    c.width = Math.max(1, Math.ceil(w * res)); c.height = Math.max(1, Math.ceil(h * res));
+    const g = c.getContext('2d'); g.scale(res, res);
     return { c, g };
   }
-  function mkLayer() { const o = mk(LW, H + M); o.g.translate(0, M); return o; }
-  const blurOn = (g, px) => { if ('filter' in g) g.filter = `blur(${px}px)`; };
-  const blurOff = g => { if ('filter' in g) g.filter = 'none'; };
+  // a layer canvas covering logical y in [y0, y1], drawn at low resolution (cheap to build and to composite)
+  function mkL(res, y0, y1, w) {
+    w = w || LW;
+    const o = mk(w, y1 - y0, res);
+    o.g.translate(0, -y0); o.c._y0 = y0; o.c._h = y1 - y0; o.c._w = w;
+    return o;
+  }
+  const blurOn = () => {}, blurOff = () => {};
 
   // ---------- themes
   const THEMES = [
@@ -73,6 +78,7 @@ const Art = (() => {
     g.fill();
   }
   function glowRect(g, x, y, w, h, col, a) {
+    if (curLights) curLights.push({ x: x + w / 2, y: y + h / 2, r: Math.max(w, h) * 2.6 + 10, a });
     g.save(); g.globalCompositeOperation = 'lighter';
     const gr = g.createRadialGradient(x + w / 2, y + h / 2, 0, x + w / 2, y + h / 2, Math.max(w, h) * 2.2);
     gr.addColorStop(0, rgba(col, a)); gr.addColorStop(1, rgba(col, 0));
@@ -204,14 +210,13 @@ const Art = (() => {
     return o.base - (o.a1 * Math.sin(k * x + o.p1) + o.a2 * Math.sin(k * 2 * x + o.p2) +
       o.a3 * (1 - Math.abs(Math.sin(k * 3 * x + o.p3))) + o.a4 * (1 - Math.abs(Math.sin(k * 5 * x + o.p4))) + o.a5 * Math.sin(k * 11 * x + o.p5));
   }
-  function mountainLayer(o, c1, c2, fogCol, fogA, snow, blur) {
-    const { c, g } = mkLayer();
+  function mountainLayer(o, c1, c2, fogCol, fogA, snow) {
+    const { c, g } = mkL(0.45, Math.floor(o.base - o.amp * 1.9), H);
     const p = new Path2D();
     p.moveTo(0, H + M);
     for (let x = 0; x <= LW; x += 6) p.lineTo(x, ridgeY(o, x));
     p.lineTo(LW, H + M); p.closePath();
     const top = o.base - o.amp * 1.7;
-    if (blur) blurOn(g, blur);
     const gr = g.createLinearGradient(0, top, 0, H);
     gr.addColorStop(0, c1); gr.addColorStop(1, c2);
     g.fillStyle = gr; g.fill(p);
@@ -230,7 +235,7 @@ const Art = (() => {
   }
 
   function farProps(th, seed) {
-    const r = rng(seed), { g, c } = mkLayer();
+    const r = rng(seed), { g, c } = mkL(0.55, 30, H);
     const col = mixc(th.far[1], th.fog, 0.35);
     const base = H - 120;
     blurOn(g, 1.2);
@@ -261,7 +266,7 @@ const Art = (() => {
   }
 
   function midLayer(th, seed) {
-    const r = rng(seed), { g, c } = mkLayer();
+    const r = rng(seed), { g, c } = mkL(0.65, -M, H);
     const dark = th.mid[1];
     blurOn(g, 0.8);
     if (th.midProp === 'bamboo') {
@@ -302,7 +307,7 @@ const Art = (() => {
   }
 
   function fgLayer(th, seed) {
-    const r = rng(seed), { g, c } = mkLayer();
+    const r = rng(seed), { g, c } = mkL(0.4, -M, H);
     const col = mixc(th.mid[1], '#020408', 0.7);
     blurOn(g, 3.2);
     if (th.fgProp === 'bamboo') {
@@ -349,11 +354,11 @@ const Art = (() => {
   }
   function groundEdge(th, seed) {
     const r = rng(seed), g0 = th.ground;
-    const { g, c } = mk(LW, 56); // edge at y=36 inside
+    const { g, c } = mkL(1, 0, 56); // edge at y=36 inside
     g.fillStyle = g0.top; g.fillRect(0, 36, LW, 20);
-    if (TI === 0) {
+    if (BI === 0) {
       grass(g, r, 36, 360, 8, 22, g0.edge, 8); grass(g, r, 36, 160, 6, 14, g0.lit, 6);
-    } else if (TI === 2) {
+    } else if (BI === 2) {
       g.fillStyle = g0.edge;
       for (let i = 0; i < 90; i++) ell(g, r() * LW, 36, 14 + r() * 26, 5 + r() * 9);
     } else {
@@ -366,7 +371,7 @@ const Art = (() => {
   }
   function groundTex(th, seed) {
     const r = rng(seed), g0 = th.ground;
-    const { g, c } = mk(LW, H - FT);
+    const { g, c } = mkL(0.5, 0, H - FT);
     for (let i = 0; i < 130; i++) {
       const y = r() * (H - FT), k = y / (H - FT);
       const w = 6 + k * 34 + r() * 14, h = w * (0.2 + k * 0.18);
@@ -376,16 +381,8 @@ const Art = (() => {
     }
     return c;
   }
-  function starTile(seed) {
-    const r = rng(seed), { g, c } = mk(LW, 330);
-    for (let i = 0; i < 170; i++) {
-      g.fillStyle = `rgba(255,255,255,${0.35 + r() * 0.65})`;
-      const s = 0.5 + r() * 1.3; g.fillRect(r() * LW, r() * 330, s, s);
-    }
-    return c;
-  }
   function cloudTile(th, seed) {
-    const r = rng(seed), { g, c } = mk(LW, 240);
+    const r = rng(seed), { g, c } = mkL(0.3, 0, 240);
     blurOn(g, 7);
     for (let i = 0; i < 9; i++) {
       const x = r() * LW, y = 30 + r() * 170, w = 120 + r() * 230;
@@ -398,7 +395,7 @@ const Art = (() => {
     return c;
   }
   function mistTile(th, seed) {
-    const r = rng(seed), { g, c } = mk(LW, 130);
+    const r = rng(seed), { g, c } = mkL(0.3, 0, 130);
     blurOn(g, 14);
     for (let i = 0; i < 12; i++) {
       g.fillStyle = rgba(th.fog, 0.1 + r() * 0.1);
@@ -431,11 +428,34 @@ const Art = (() => {
     g.drawImage(d.c, 0, 0, S, S);
     return { c, S };
   }
-  function makeRays(th, W) {
-    const { g, c } = mk(W, H);
-    const m = th.moon, sx = m.x * W, sy = m.y;
+  // ---------- baked sky: gradient, stars, moon/sun
+  function makeSky(th, seed) {
+    const SW = LW + 80, { c, g } = mkL(0.5, -20, H + 20, SW);
+    g.translate(40, 0);
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    th.sky.forEach((col, i) => gr.addColorStop(i / (th.sky.length - 1) * 0.98, col));
+    g.fillStyle = gr; g.fillRect(-40, -20, SW, H + 40);
+    if (th.stars) {
+      const r = rng(seed + 3);
+      for (let i = 0; i < 190; i++) {
+        g.fillStyle = `rgba(255,255,255,${0.25 + r() * 0.6})`;
+        const s = 0.6 + r() * 1.4; g.fillRect(r() * LW, r() * 320, s, s);
+      }
+    }
+    const mo = makeMoon(th);
+    g.drawImage(mo.c, th.moon.x * LW - mo.S / 2, th.moon.y - mo.S / 2, mo.S, mo.S);
+    return c;
+  }
+  function makeTwinkle(th, seed) {
+    if (!th.stars) return [];
+    const r = rng(seed + 5), a = [];
+    for (let i = 0; i < 34; i++) a.push({ x: r(), y: r() * 300, s: 1.2 + r() * 1.6, ph: r() * 6.28, sp: 1 + r() * 2.5 });
+    return a;
+  }
+  function makeRays(th) {
+    const { g, c } = mkL(0.3, 0, H, LW);
+    const m = th.moon, sx = m.x * LW, sy = m.y, r = rng(77);
     g.globalCompositeOperation = 'lighter';
-    const r = rng(77);
     for (let i = 0; i < 7; i++) {
       const a = 0.35 + i * 0.16 + r() * 0.08, wdt = 0.03 + r() * 0.05;
       const x1 = sx + Math.cos(a + wdt) * 1500, y1 = sy + Math.sin(a + wdt) * 1500;
@@ -446,12 +466,29 @@ const Art = (() => {
     }
     return c;
   }
-  function makeVignette() {
-    const { g, c } = mk(256, 144);
-    const gr = g.createRadialGradient(128, 80, 40, 128, 72, 190);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.62)');
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 144);
+  function makeOverlay(th) {
+    const { g, c } = mk(200, 112, 1);
+    g.fillStyle = th.tint; g.fillRect(0, 0, 200, 112);
+    const gr = g.createRadialGradient(100, 62, 28, 100, 56, 150);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.6)');
+    g.fillStyle = gr; g.fillRect(0, 0, 200, 112);
     return c;
+  }
+  function makeGlows() {
+    const out = {};
+    for (const [k, col] of Object.entries({ warm: '#ffb25a', cool: '#9fc0ff', green: '#d2ff8c', red: '#ff6a55', white: '#ffffff' })) {
+      const { g, c } = mk(64, 64, 1);
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, rgba(col, 1)); gr.addColorStop(0.35, rgba(col, 0.35)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); out[k] = c;
+    }
+    return out;
+  }
+  function makeBirds(idx) {
+    if (idx !== 0 && idx !== 2) return [];
+    const r = rng(900 + idx), a = [];
+    for (let i = 0; i < 5; i++) a.push({ x: r() * 1400, y: 70 + r() * 150, v: 14 + r() * 16, ph: r() * 6.28, s: 0.7 + r() * 0.7 });
+    return a;
   }
 
   // ---------- ambient particles
@@ -464,7 +501,7 @@ const Art = (() => {
         vx: kind === 'snow' ? -20 - r() * 30 : (r() - 0.5) * 20, vy: kind === 'ember' ? -30 - r() * 50 : kind === 'snow' ? 40 + r() * 60 : kind === 'leaf' ? 30 + r() * 30 : (r() - 0.5) * 10
       });
     };
-    th.particles.forEach(k => add(k, k === 'snow' ? 120 : k === 'ember' ? 60 : k === 'firefly' ? 30 : 22));
+    th.particles.forEach(k => add(k, k === 'snow' ? 90 : k === 'ember' ? 46 : k === 'firefly' ? 24 : 18));
   }
   function updateParticles(dt, W) {
     for (const p of amb) {
@@ -475,106 +512,119 @@ const Art = (() => {
       if (p.y < -30) { p.y = H + 20; p.x = Math.random() * (W + 200); }
     }
   }
-  function drawParticles(g, cam, W, t, front) {
-    const span = W + 200;
+  function drawParticles(g, cam, W, front) {
+    const span = W + 200, skip = Q === 0 ? 2 : 1;
     g.save();
-    for (const p of amb) {
+    let snowPath = null;
+    for (let i = 0; i < amb.length; i += skip) {
+      const p = amb[i];
       if ((p.z >= 0.95) !== front) continue;
       let sx = (p.x - cam * p.z * 0.6) % span; if (sx < 0) sx += span; sx -= 100;
       const y = p.y, s = p.sz * p.z;
       if (p.kind === 'firefly') {
         const a = (0.4 + 0.6 * Math.sin(p.ph * 2.3)) * 0.9;
-        if (a <= 0.05) continue;
-        g.globalCompositeOperation = 'lighter';
-        const gr = g.createRadialGradient(sx, y, 0, sx, y, 7 * s + 2);
-        gr.addColorStop(0, `rgba(210,255,140,${a})`); gr.addColorStop(1, 'rgba(210,255,140,0)');
-        g.fillStyle = gr; g.fillRect(sx - 9 * s - 3, y - 9 * s - 3, 18 * s + 6, 18 * s + 6);
+        if (a <= 0.05 || !L.glow) continue;
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+        const d = 18 * s + 6; g.drawImage(L.glow.green, sx - d / 2, y - d / 2, d, d);
       } else if (p.kind === 'ember') {
-        const a = 0.35 + 0.65 * Math.abs(Math.sin(p.ph * 1.7));
-        g.globalCompositeOperation = 'lighter';
-        g.fillStyle = `rgba(255,${130 + Math.round(60 * Math.sin(p.ph))},50,${a})`;
-        g.beginPath(); g.arc(sx, y, 1 + 1.6 * s, 0, 7); g.fill();
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(p.ph * 1.7));
+        g.fillStyle = '#ff9a3a'; const d = 2 + 3 * s; g.fillRect(sx - d / 2, y - d / 2, d, d);
       } else if (p.kind === 'snow') {
-        g.globalCompositeOperation = 'source-over';
-        g.fillStyle = `rgba(255,255,255,${0.35 + 0.4 * Math.min(1, p.z)})`;
-        g.beginPath(); g.arc(sx, y, 0.9 + 1.5 * s * (front ? 1.3 : 1), 0, 7); g.fill();
-      } else { // leaf
-        g.globalCompositeOperation = 'source-over';
-        g.fillStyle = `rgba(${40 + Math.round(30 * p.z)},${90 + Math.round(40 * p.z)},60,0.85)`;
-        g.save(); g.translate(sx, y); g.rotate(p.ph);
-        g.beginPath(); g.ellipse(0, 0, 4.5 * s + 1, 1.7 * s + 0.5, 0, 0, 7); g.fill(); g.restore();
+        if (!snowPath) { snowPath = new Path2D(); }
+        snowPath.moveTo(sx + 1 + 1.5 * s, y); snowPath.arc(sx, y, 0.9 + 1.5 * s * (front ? 1.3 : 1), 0, 7);
+      } else {
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.85;
+        g.fillStyle = `rgb(${40 + Math.round(30 * p.z)},${90 + Math.round(40 * p.z)},60)`;
+        g.save(); g.translate(sx, y); g.rotate(p.ph); g.beginPath(); g.ellipse(0, 0, 4.5 * s + 1, 1.7 * s + 0.5, 0, 0, 7); g.fill(); g.restore();
       }
     }
+    if (snowPath) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.7; g.fillStyle = '#fff'; g.fill(snowPath); }
     g.restore();
   }
 
-  // ---------- drawing
-  function tile(g, c, speedX, cam, camY, W, y, extraX, dh) {
-    const w = LW; let off = -((cam * speedX + (extraX || 0)) % w); if (off > 0) off -= w;
-    const yy = y;
-    for (let x = off; x < W; x += w) g.drawImage(c, x, yy, w, dh);
-  }
-  function layerY(camY, s) { return -M + camY * s * 0.7; }
-
-  function build(idx, W, resHint) {
-    TI = idx; T = THEMES[idx];
-    RES = Math.max(1, Math.min(1.5, resHint || 1));
-    const s0 = 100 + idx * 31;
-    L.far = mountainLayer(ridgeObj(s0 + 1, 330, 130), T.far[0], T.far[1], T.fog, T.fogA * 1.2, T.snowCap, 1.5);
-    L.mid = mountainLayer(ridgeObj(s0 + 2, 392, 110), T.mid[0], T.mid[1], T.fog, T.fogA * 0.8, T.snowCap, 0.8);
-    L.props = farProps(T, s0 + 3);
-    L.trees = midLayer(T, s0 + 4);
-    L.fg = fgLayer(T, s0 + 5);
-    L.edge = groundEdge(T, s0 + 6);
-    L.tex = groundTex(T, s0 + 7);
-    L.stars = T.stars ? starTile(s0 + 8) : null;
-    L.clouds = cloudTile(T, s0 + 9);
-    L.mist = mistTile(T, s0 + 10);
-    const mo = makeMoon(T); L.moon = mo.c; L.moonS = mo.S;
-    rays = makeRays(T, Math.max(W, 960));
-    if (!vig) vig = makeVignette();
-    initParticles(T, W);
-    flash = 0; nextFlash = 4 + Math.random() * 5;
-  }
-
-  let skyGr = null, skyKey = '';
-  function draw(g, cam, camY, W, t) {
-    const th = T;
-    // sky
-    const key = TI + ':' + H;
-    if (skyKey !== key) {
-      skyGr = g.createLinearGradient(0, 0, 0, H);
-      th.sky.forEach((c, i) => skyGr.addColorStop(i / (th.sky.length - 1) * 0.98, c));
-      skyKey = key;
+  // ---------- build (async, chunked so the UI never freezes)
+  const nextFrame = () => new Promise(r => { let done = false; const f = () => { if (!done) { done = true; r(); } }; setTimeout(f, 34); requestAnimationFrame(() => setTimeout(f, 0)); });
+  async function build(idx, W, resHint, onProgress) {
+    const tok = ++buildTok; BI = idx;
+    const th = THEMES[idx], s0 = 100 + idx * 31, NL = {};
+    const steps = [
+      () => { NL.sky = makeSky(th, s0); NL.twinkle = makeTwinkle(th, s0); NL.birds = makeBirds(idx); },
+      () => { NL.far = mountainLayer(ridgeObj(s0 + 1, 330, 130), th.far[0], th.far[1], th.fog, th.fogA * 1.2, th.snowCap); },
+      () => { NL.mid = mountainLayer(ridgeObj(s0 + 2, 392, 110), th.mid[0], th.mid[1], th.fog, th.fogA * 0.8, th.snowCap); },
+      () => { curLights = []; NL.props = farProps(th, s0 + 3); NL.lights = curLights; curLights = null; },
+      () => { NL.trees = midLayer(th, s0 + 4); },
+      () => { NL.fg = fgLayer(th, s0 + 5); },
+      () => { NL.edge = groundEdge(th, s0 + 6); NL.tex = groundTex(th, s0 + 7); },
+      () => { NL.clouds = cloudTile(th, s0 + 9); NL.mist = mistTile(th, s0 + 10); NL.rays = makeRays(th); NL.over = makeOverlay(th); NL.glow = makeGlows(); }
+    ];
+    for (let i = 0; i < steps.length; i++) {
+      steps[i]();
+      if (onProgress) onProgress((i + 1) / steps.length);
+      await nextFrame();
+      if (tok !== buildTok) return false;
     }
-    g.fillStyle = skyGr; g.fillRect(0, 0, W, H);
-    // stars
-    if (L.stars) {
-      g.globalAlpha = 0.75 + 0.25 * Math.sin(t * 1.3);
-      tile(g, L.stars, 0.01, cam, camY, W, camY * 0.02, 0, 330);
+    const old = L; L = NL; T = th; TI = idx;
+    for (const k of Object.keys(old)) { const v = old[k]; if (v && v.width !== undefined) { v.width = 0; v.height = 0; } }
+    initParticles(th, W);
+    flash = 0; nextFlash = 4 + Math.random() * 5;
+    return true;
+  }
+
+  // ---------- drawing
+  function bandDraw(g, c, speed, cam, W, yShift, extraX) {
+    const w = c._w || LW;
+    let off = -((((cam * speed + (extraX || 0)) % w) + w) % w);
+    off = Math.round(off);
+    const y = Math.round(c._y0 + yShift), h = c._h;
+    for (let x = off; x < W; x += w) g.drawImage(c, x, y, w + 1, h);
+  }
+  function glowAt(g, spr, x, y, d, a) { g.globalAlpha = a; g.drawImage(spr, x - d / 2, y - d / 2, d, d); }
+
+  function draw(g, cam, camY, W, t) {
+    const th = T, sx = W / LW;
+    // sky
+    g.drawImage(L.sky, (-40 + Math.min(40, cam * 0.012)) * sx, -20 + camY * 0.04, (LW + 80) * sx, H + 40);
+    if (Q > 0 && L.twinkle.length) {
+      g.fillStyle = '#fff';
+      for (const s of L.twinkle) { g.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * s.sp + s.ph)); g.fillRect(s.x * W, s.y + camY * 0.04, s.s, s.s); }
       g.globalAlpha = 1;
     }
-    // moon / sun
-    const m = th.moon, S = L.moonS;
-    g.drawImage(L.moon, m.x * W - S / 2 - cam * 0.012, m.y - S / 2 + camY * 0.05, S, S);
-    // clouds
-    g.globalAlpha = 1;
-    tile(g, L.clouds, 0.03, cam, camY, W, 20 + camY * 0.05, t * 6, 240);
-    // light rays
-    if (rays) {
+    bandDraw(g, L.clouds, 0.03, cam, W, 20 + camY * 0.05, t * 6);
+    if (Q > 0) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.65 + 0.35 * Math.sin(t * 0.35);
-      g.drawImage(rays, 0, 0, Math.max(W, 960), H); g.restore();
+      g.drawImage(L.rays, 0, 0, W, H); g.restore();
     }
-    // far mountains
-    tile(g, L.far, 0.07, cam, camY, W, layerY(camY, 0.1), 0, H + M);
-    tile(g, L.mist, 0.05, cam, camY, W, 250 + camY * 0.1, t * 9, 130);
-    tile(g, L.mid, 0.14, cam, camY, W, layerY(camY, 0.2), 0, H + M);
-    tile(g, L.props, 0.26, cam, camY, W, layerY(camY, 0.35), 0, H + M);
-    g.globalAlpha = 0.9;
-    tile(g, L.mist, 0.12, cam, camY, W, 300 + camY * 0.25, -t * 13, 130);
-    g.globalAlpha = 1;
-    drawParticles(g, cam, W, t, false);
-    tile(g, L.trees, 0.5, cam, camY, W, layerY(camY, 0.65), 0, H + M);
+    // birds
+    if (L.birds.length) {
+      g.strokeStyle = Art.mixc(th.far[1], '#000000', 0.5); g.lineWidth = 1.6; g.lineCap = 'round';
+      const span = W + 160;
+      for (const b of L.birds) {
+        const x = ((((b.x + t * b.v) % span) + span) % span) - 80, y = b.y + Math.sin(t * 0.7 + b.ph) * 14 + camY * 0.1, f = Math.sin(t * 9 + b.ph) * 5 * b.s, k = b.s;
+        g.beginPath(); g.moveTo(x - 9 * k, y - f); g.quadraticCurveTo(x - 4 * k, y - 3 * k + f * 0.3, x, y); g.quadraticCurveTo(x + 4 * k, y - 3 * k + f * 0.3, x + 9 * k, y - f); g.stroke();
+      }
+    }
+    bandDraw(g, L.far, 0.07, cam, W, camY * 0.07);
+    bandDraw(g, L.mist, 0.05, cam, W, 250 + camY * 0.1, t * 9);
+    bandDraw(g, L.mid, 0.14, cam, W, camY * 0.14);
+    bandDraw(g, L.props, 0.26, cam, W, camY * 0.245);
+    // animated window / fire glow on distant props
+    if (Q > 0 && L.lights.length) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const base = -((cam * 0.26) % LW), spr = L.glow.warm;
+      for (let k = 0; k < 3; k++) for (const l of L.lights) {
+        const x = base + k * LW + l.x; if (x < -50 || x > W + 50) continue;
+        const fl = 0.55 + 0.45 * Math.sin(t * 11 + l.x * 0.37) * Math.sin(t * 4.3 + l.y);
+        glowAt(g, spr, x, l.y + camY * 0.245, l.r * (1 + 0.2 * fl), 0.22 + 0.2 * fl);
+      }
+      g.restore();
+    }
+    g.globalAlpha = 0.9; bandDraw(g, L.mist, 0.12, cam, W, 300 + camY * 0.25, -t * 13); g.globalAlpha = 1;
+    drawParticles(g, cam, W, false);
+    // trees sway in the wind
+    const sway = 0.012 * Math.sin(t * 0.9) + 0.006 * Math.sin(t * 2.3);
+    g.save(); g.transform(1, 0, sway, 1, -sway * (FT + 40), 0);
+    bandDraw(g, L.trees, 0.5, cam, W, camY * 0.455);
+    g.restore();
     drawFloor(g, cam, camY, W, t);
   }
 
@@ -583,30 +633,19 @@ const Art = (() => {
     const gr = g.createLinearGradient(0, y0, 0, H + 40);
     gr.addColorStop(0, gd.top); gr.addColorStop(1, gd.body);
     g.fillStyle = gr; g.fillRect(0, y0, W, H - y0 + 60);
-    tile(g, L.tex, 1, cam, camY, W, y0, 0, H - FT);
-    // perspective grid
+    bandDraw(g, L.tex, 1, cam, W, y0);
     g.strokeStyle = gd.line; g.lineWidth = 1;
     g.beginPath();
-    for (let i = 1; i < 9; i++) {
-      const k = Math.pow(i / 9, 1.8), y = y0 + k * (H - FT);
-      g.moveTo(0, y); g.lineTo(W, y);
-    }
+    for (let i = 1; i < 9; i++) { const k = Math.pow(i / 9, 1.8), y = y0 + k * (H - FT); g.moveTo(0, y); g.lineTo(W, y); }
     const vx = W / 2, vy = y0 - 170, spread = (H + 40 - vy) / (y0 - vy), sp = gd.pers ? 110 : 190;
-    for (let wx = Math.floor(cam / sp) * sp; wx < cam + W + sp; wx += sp) {
-      const sx = wx - cam; g.moveTo(sx, y0); g.lineTo(vx + (sx - vx) * spread, H + 40);
-    }
+    for (let wx = Math.floor(cam / sp) * sp; wx < cam + W + sp; wx += sp) { const sx = wx - cam; g.moveTo(sx, y0); g.lineTo(vx + (sx - vx) * spread, H + 40); }
     g.stroke();
-    // edge strip (grass / snow / stones)
-    tile(g, L.edge, 1, cam, camY, W, y0 - 36, 0, 56);
-    // torches in castle stage
-    if (TI === 3) {
+    bandDraw(g, L.edge, 1, cam, W, y0 - 36 - L.edge._y0);
+    if (TI === 3 && L.glow) {
       const sp2 = 520;
       for (let wx = Math.floor((cam - 200) / sp2) * sp2 + 260; wx < cam + W + 200; wx += sp2) {
         const sx = wx - cam, fl = 0.75 + 0.25 * Math.sin(t * 11 + wx);
-        g.save(); g.globalCompositeOperation = 'lighter';
-        const gg = g.createRadialGradient(sx, y0 - 14, 0, sx, y0 - 14, 150);
-        gg.addColorStop(0, `rgba(255,150,60,${0.4 * fl})`); gg.addColorStop(1, 'rgba(255,150,60,0)');
-        g.fillStyle = gg; g.fillRect(sx - 150, y0 - 164, 300, 300); g.restore();
+        g.save(); g.globalCompositeOperation = 'lighter'; glowAt(g, L.glow.warm, sx, y0 - 20, 300, 0.45 * fl); g.restore();
         g.fillStyle = '#1a1018'; g.fillRect(sx - 10, y0 - 12, 20, 14);
         g.fillStyle = `rgba(255,${150 + Math.round(70 * fl)},60,0.95)`;
         g.beginPath(); g.moveTo(sx - 9, y0 - 12); g.quadraticCurveTo(sx - 3, y0 - 30 * fl, sx, y0 - 38 * fl); g.quadraticCurveTo(sx + 4, y0 - 24, sx + 9, y0 - 12); g.fill();
@@ -615,14 +654,13 @@ const Art = (() => {
   }
 
   function drawFront(g, cam, camY, W, t) {
-    drawParticles(g, cam, W, t, true);
-    g.globalAlpha = 0.97;
-    tile(g, L.fg, 1.45, cam, camY, W, layerY(camY, 1.4), 0, H + M);
-    g.globalAlpha = 1;
-    // grade + vignette + lightning
-    g.fillStyle = T.tint; g.fillRect(0, 0, W, H);
+    drawParticles(g, cam, W, true);
+    const sway = 0.02 * Math.sin(t * 0.8 + 1) + 0.008 * Math.sin(t * 2.1);
+    g.save(); g.globalAlpha = 0.97; g.transform(1, 0, sway, 1, -sway * (FT + 80), 0);
+    bandDraw(g, L.fg, 1.45, cam, W, camY * 1.4 * 0.7);
+    g.restore();
+    g.drawImage(L.over, 0, 0, W, H);
     if (flash > 0.01) { g.fillStyle = `rgba(230,200,255,${flash * 0.5})`; g.fillRect(0, 0, W, H); }
-    g.drawImage(vig, 0, 0, W, H);
   }
 
   function update(dt, W) {
@@ -636,6 +674,7 @@ const Art = (() => {
 
   return {
     build, draw, drawFront, update, THEMES, FT, H, mixc, rgba,
-    theme: () => T, themeIdx: () => TI
+    theme: () => T, themeIdx: () => TI, ready: () => !!T,
+    setQuality(q) { Q = q; }, get quality() { return Q; }
   };
 })();

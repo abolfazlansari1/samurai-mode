@@ -23,3 +23,10 @@ npm run serve
 ## Build
 
 The `Build APK` workflow builds a debug-signed APK on every push to the `samurai-shadow` branch and publishes it as a GitHub Release. Locally: `npm ci && npx cap add android && python3 scripts/patch-android.py && cd android && ./gradlew assembleDebug` (needs JDK 21 and the Android SDK).
+
+
+## World (v2)
+The game is one connected world (20 rooms, 4 regions) instead of separate stages:
+bonfires (checkpoint, heal, refill gourd, upgrades with spirit, fast travel), a healing gourd, spirit currency that is dropped on death and can be recovered,
+bosses that unlock abilities (double jump, mid-air dash), secret rooms behind high ledges, chests, lore tablets, a map and auto-save.
+Keyboard: A/D move, Space jump, J attack, K dash, L block, U special, Q heal, E interact, Esc pause.
