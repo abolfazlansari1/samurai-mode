@@ -32,4 +32,4 @@ bosses that unlock abilities (double jump, mid-air dash), secret rooms behind hi
 Keyboard: A/D move, Space jump, J attack, K dash, L block, U special, Q heal, E interact, Esc pause.
 
 ## Updating
-Builds are signed with the key in `keystore/` and `versionCode` equals the CI run number, so each new APK installs over the previous one without uninstalling (from build 4 on; older builds used a random key and must be uninstalled once).
+Builds are signed with the key in `keystore/` and `versionCode` equals the CI run number, so each new APK installs over the previous one without uninstalling (from build 3 on; older builds used a random key and must be uninstalled once).
