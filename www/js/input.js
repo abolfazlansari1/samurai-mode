@@ -62,8 +62,6 @@ const Input = (() => {
       stickX = Math.abs(nx) < 0.18 ? 0 : nx;
       const kx = Math.max(-RADIUS, Math.min(RADIUS, dx)), ky = Math.max(-RADIUS, Math.min(RADIUS, dy));
       knob().style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
-      if (dy < -RADIUS * 0.85 && !jumpFired) { jumpFired = true; press('jump'); }
-      else if (dy > -RADIUS * 0.45 && jumpFired) { jumpFired = false; release('jump'); }
       e.preventDefault();
     });
     const end = e => {

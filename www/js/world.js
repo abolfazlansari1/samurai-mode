@@ -113,6 +113,47 @@ const World = (() => {
       exits: { L: { to: 'd3' } } }
   };
 
+  // ---- post-process: mirror region C so every region flows left -> right, enlarge rooms, add roaming enemies
+  (function build() {
+    const mirror = id => {
+      const R = rooms[id], L = R.len, mx = x => L - x;
+      if (R.fire !== undefined) R.fire = mx(R.fire);
+      if (R.pat) R.pat = R.pat.map(p => [p[0], mx(p[1])]);
+      if (R.arenas) R.arenas.forEach(a => { a.x = mx(a.x); });
+      if (R.plats) R.plats.forEach(p => { p.x = mx(p.x) - p.w; });
+      if (R.chests) R.chests.forEach(c => { c.x = mx(c.x); });
+      if (R.tabs) R.tabs.forEach(t => { t.x = mx(t.x); });
+      if (R.doors) R.doors.forEach(d => { d.x = mx(d.x); });
+      if (R.boss) { R.boss.x = mx(R.boss.x); delete R.boss.dir; }
+      const e = R.exits; R.exits = { L: e.R, R: e.L }; if (!R.exits.L) delete R.exits.L; if (!R.exits.R) delete R.exits.R;
+    };
+    const c2len = rooms.c2.len;
+    ['c1', 'c2', 'c3', 'c4'].forEach(mirror);
+    rooms.cs.doors[0].at = c2len - rooms.cs.doors[0].at;
+    const typesBy = [['ashigaru', 'archer', 'ronin'], ['ashigaru', 'ronin', 'archer'], ['ninja', 'archer', 'ronin'], ['ronin', 'ninja', 'archer', 'oni']];
+    Object.keys(rooms).forEach(id => {
+      const R = rooms[id], boss = !!R.boss, S = boss ? 1.2 : R.secret ? 1.3 : 1.55, L0 = R.len;
+      const sx = x => Math.round(x * S);
+      R.len = Math.round(L0 * S);
+      if (R.fire !== undefined) R.fire = sx(R.fire);
+      if (R.spawn !== undefined) R.spawn = sx(R.spawn);
+      if (R.pat) R.pat = R.pat.map(p => [p[0], sx(p[1])]);
+      if (R.arenas) R.arenas.forEach(a => { a.x = sx(a.x); });
+      if (R.plats) R.plats.forEach(p => { p.x = sx(p.x); p.w = Math.round(p.w * 1.1); });
+      if (R.chests) R.chests.forEach(c => { c.x = sx(c.x); });
+      if (R.tabs) R.tabs.forEach(t => { t.x = sx(t.x); });
+      if (R.doors) R.doors.forEach(d => { d.x = d.x <= 200 ? d.x : sx(d.x); d.at = d.at <= 200 ? d.at : sx(d.at); });
+      if (R.boss) R.boss.x = sx(R.boss.x);
+      if (!boss && !R.secret) {
+        // fill the longer room with extra roamers away from fire / arenas
+        const pool = typesBy[R.reg], pat = R.pat || (R.pat = []);
+        const ok = x => (R.fire === undefined || Math.abs(x - R.fire) > 420) && x > 700 && x < R.len - 500 && !(R.arenas || []).some(a => Math.abs(a.x - x) < 500) && !pat.some(p => Math.abs(p[1] - x) < 380);
+        const n = L0 > 3000 ? 2 : 1;
+        for (let i = 1; i <= n; i++) { const x = Math.round(R.len * i / (n + 1)); for (const dx of [0, 250, -250, 500, -500]) if (ok(x + dx)) { pat.push([pool[(id.charCodeAt(1) + i) % pool.length], x + dx]); break; } }
+      }
+    });
+  })();
+
   const BOSS_REWARD = { ronin: { k: 'abil', a: 'dj' }, oni: { k: 'abil', a: 'whet' }, ninja: { k: 'abil', a: 'ad' }, shogun: { k: 'end' } };
   const UPGRADES = {
     vit: { cost: [200, 350, 550, 800, 1100] },

@@ -19,7 +19,7 @@ const UI = (() => {
       hSpecial: 'Special', hSpecialT: 'Fill the ki bar by landing hits, then unleash the Crescent Wave.',
       hRed: 'Red flash', hRedT: 'A red glow on an enemy means an unblockable attack is coming. Dash or jump.',
       continue: 'Continue', newGame: 'New game', confirmNew: 'Start over? Your saved progress will be erased.', yes: 'Erase and start', no: 'Cancel',
-      bonfire: 'Bonfire', offerings: 'Offerings', travel: 'Travel', leave: 'Leave', map: 'Map', keepExploring: 'Keep exploring',
+      bonfire: 'Bonfire', offerHint: 'Spend spirit to grow stronger', travelHint: 'Walk the flame to another bonfire', pickFire: 'Choose a lit bonfire', offerings: 'Offerings', travel: 'Travel', leave: 'Leave', map: 'Map', keepExploring: 'Keep exploring',
       foesNear: 'Enemies are too close to rest', fireLit: 'Bonfire lit', lightFire: 'Light', rest: 'Rest', open: 'Open', read: 'Read', enter: 'Enter',
       youDied: 'You died', felled: 'Defeated', gotItem: 'Obtained', sealed: 'A seal blocks the way', noSpirit: 'Not enough spirit', maxed: 'Max',
       spirit: 'Spirit', lostBack: 'Lost spirit recovered', explored: 'Explored', shards: 'Heart shards', deaths: 'Deaths',
@@ -65,7 +65,7 @@ const UI = (() => {
       hSpecial: 'ویژه', hSpecialT: 'با زدن ضربه نوار کی را پر کنید و موج هلالی را آزاد کنید.',
       hRed: 'درخشش قرمز', hRedT: 'درخشش قرمز روی دشمن یعنی حمله غیرقابل دفاع در راه است. دش بزنید یا بپرید.',
       continue: 'ادامه', newGame: 'بازی جدید', confirmNew: 'از اول شروع شود؟ پیشرفت ذخیره‌شده پاک می‌شود.', yes: 'پاک کن و شروع کن', no: 'انصراف',
-      bonfire: 'آتش اردو', offerings: 'تقدیمی‌ها', travel: 'سفر سریع', leave: 'خروج', map: 'نقشه', keepExploring: 'ادامه‌ی گشت‌وگذار',
+      bonfire: 'آتش اردو', offerHint: 'روح را خرج قوی‌تر شدن کن', travelHint: 'از میان شعله به آتش دیگر برو', pickFire: 'یک آتش روشن را انتخاب کن', offerings: 'تقدیمی‌ها', travel: 'سفر سریع', leave: 'خروج', map: 'نقشه', keepExploring: 'ادامه‌ی گشت‌وگذار',
       foesNear: 'دشمن نزدیک است، نمی‌شود استراحت کرد', fireLit: 'آتش روشن شد', lightFire: 'روشن کن', rest: 'استراحت', open: 'باز کن', read: 'بخوان', enter: 'ورود',
       youDied: 'مُردی', felled: 'شکست خورد', gotItem: 'دریافت شد', sealed: 'یک مُهر راه را بسته است', noSpirit: 'روح کافی نداری', maxed: 'حداکثر',
       spirit: 'روح', lostBack: 'روح از دست‌رفته برگشت', explored: 'کاوش‌شده', shards: 'تکه‌های قلب', deaths: 'مرگ‌ها',
@@ -118,7 +118,6 @@ const UI = (() => {
     const q = id => document.getElementById(id);
     q('set-sfx').value = S.sfx; q('set-music').value = S.music; q('set-vib').checked = S.vib;
     q('set-gyro').checked = S.shake; q('set-ui').value = S.ui;
-    document.querySelectorAll('#seg-diff button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.diff));
   }
 
   let cur = 'loading', prev = 'menu';
@@ -143,7 +142,6 @@ const UI = (() => {
     q('set-vib').addEventListener('change', e => { S.vib = e.target.checked; applySettings(); save(); if (S.vib) Sound.vibrate(40); });
     q('set-gyro').addEventListener('change', e => { S.shake = e.target.checked; save(); });
     q('set-ui').addEventListener('input', e => { S.ui = +e.target.value; applySettings(); save(); });
-    document.querySelectorAll('#seg-diff button').forEach(b => b.addEventListener('click', () => { S.diff = +b.dataset.v; applySettings(); save(); Sound.play('click'); }));
     document.querySelectorAll('#seg-lang button').forEach(b => b.addEventListener('click', () => { S.lang = b.dataset.v; applyLang(); save(); Sound.play('click'); if (UI.onLang) UI.onLang(); }));
   }
 

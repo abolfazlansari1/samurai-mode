@@ -183,3 +183,25 @@ body.ki-full .b-special { background: radial-gradient(circle at 35% 28%, rgba(25
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
 .mbtn { transition: transform 0.08s, filter 0.1s, border-color 0.15s; } .mbtn:hover { border-color: rgba(244,241,230,0.7); }
 #toast { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+
+/* ---------- bonfire menu + map v2 ---------- */
+#screen-rest { align-items: flex-end; justify-content: center; padding-inline-end: 5vw; background: radial-gradient(ellipse at 25% 75%, rgba(255, 140, 40, 0.18), rgba(4, 5, 10, 0.7) 60%); }
+.panel.rest { width: min(400px, 52vw); }
+.rest-menu { display: flex; flex-direction: column; gap: 10px; }
+.rbtn { display: flex; flex-direction: column; gap: 2px; text-align: start; font: inherit; color: var(--paper); background: linear-gradient(180deg, rgba(34, 30, 40, 0.95), rgba(18, 18, 30, 0.95)); border: 1.5px solid rgba(255, 179, 71, 0.35); border-radius: 11px; padding: 11px 16px; cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s; }
+.rbtn b { font-size: 18px; letter-spacing: 0.03em; } .rbtn small { opacity: 0.6; font-size: 12px; }
+.rbtn:hover, .rbtn:focus-visible { border-color: #ffb347; box-shadow: 0 0 16px rgba(255, 179, 71, 0.25); }
+.rbtn:active { transform: scale(0.98); }
+.rbtn.leave { border-color: rgba(244, 241, 230, 0.2); align-items: center; padding: 8px; } .rbtn.leave b { font-size: 15px; font-weight: 600; opacity: 0.85; }
+#rest-offer { display: flex; flex-direction: column; gap: 8px; }
+#rest-offer .mbtn { align-self: center; }
+.ups { display: flex; flex-direction: column; gap: 7px; }
+.panel.mappanel { width: min(880px, 96vw); align-items: center; }
+#map-canvas { width: min(640px, 72vw); border: none; background: none; border-radius: 14px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.6); touch-action: manipulation; }
+.map-actions { display: flex; gap: 12px; justify-content: center; }
+#map-go[disabled] { opacity: 0.55; }
+@media (max-height: 480px) {
+  .panel.rest { width: min(360px, 50vw); gap: 6px; } .rbtn { padding: 7px 14px; } .rbtn b { font-size: 16px; } .rbtn small { font-size: 11px; }
+  #map-canvas { width: min(560px, 62vw); } .panel.mappanel { gap: 6px; padding: 8px 14px; } .panel.mappanel h2 { display: none; }
+  .ups { display: grid; grid-template-columns: 1fr 1fr; } .panel.rest:has(#rest-offer:not(.hidden)) { width: min(620px, 80vw); }
+}
