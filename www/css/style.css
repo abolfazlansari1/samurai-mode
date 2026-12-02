@@ -158,3 +158,28 @@ body.can-act .b-interact { display: grid; }
   .panel.rest { padding: 10px 16px; gap: 6px; } .rest-head h2 { font-size: 20px; } .rest-cols h3 { margin-bottom: 3px; }
   .panel.rest .mbtn { min-height: 36px; padding: 6px 16px; }
 }
+
+/* ---------- refined touch buttons ---------- */
+:root { --cd: 0; --ki: 0; }
+.btn { background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.18), rgba(14,16,28,0.62) 62%); border-width: 2px; box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.25); transition: transform 0.08s, background 0.1s, box-shadow 0.15s; overflow: visible; }
+.btn svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); stroke-width: 2.4; }
+.btn.held { transform: scale(0.9); background: radial-gradient(circle at 40% 35%, rgba(255,120,125,0.9), rgba(150,20,28,0.9)); box-shadow: 0 0 18px 3px rgba(232,66,74,0.55), inset 0 2px 6px rgba(0,0,0,0.4); }
+.btn.held::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); animation: ripple 0.35s ease-out forwards; pointer-events: none; }
+@keyframes ripple { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
+.b-attack { box-shadow: 0 3px 14px rgba(0,0,0,0.5), 0 0 16px rgba(232,66,74,0.25), inset 0 1px 1px rgba(255,255,255,0.3); }
+.b-dash::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(8,10,18,0.72) calc(var(--cd) * 360deg), transparent 0); pointer-events: none; }
+.b-special::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(#7ec8ff calc(var(--ki) * 360deg), rgba(255,255,255,0.1) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); pointer-events: none; }
+body.ki-full .b-special::after { background: conic-gradient(#ffd24a 360deg, #ffd24a 0); }
+body.ki-full .b-special { background: radial-gradient(circle at 35% 28%, rgba(255,230,150,0.5), rgba(60,40,6,0.7) 65%); }
+.b-heal { background: radial-gradient(circle at 35% 28%, rgba(150,255,180,0.28), rgba(10,30,18,0.65) 65%); }
+.b-interact { animation: pulse 0.9s infinite, pop 0.25s ease-out; }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#btn-pause { background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.16), rgba(14,16,28,0.62) 70%); box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+#btn-pause:active { transform: scale(0.92); }
+#stick-ring { background: radial-gradient(circle, rgba(244,241,230,0.04) 55%, rgba(244,241,230,0.12)); box-shadow: 0 0 14px rgba(0,0,0,0.35), inset 0 0 12px rgba(0,0,0,0.25); }
+#stick-knob { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.65), rgba(244,241,230,0.3)); box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+/* screens: smoother entrance */
+.screen.on .panel, .screen.on .menu-col { animation: rise 0.32s cubic-bezier(.2,.9,.3,1.1); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+.mbtn { transition: transform 0.08s, filter 0.1s, border-color 0.15s; } .mbtn:hover { border-color: rgba(244,241,230,0.7); }
+#toast { border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }

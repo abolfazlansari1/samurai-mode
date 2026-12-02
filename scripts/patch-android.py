@@ -45,3 +45,12 @@ open(os.path.join(res, 'drawable', 'splash.xml'), 'w').write(
     '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android">\n'
     '    <solid android:color="#090b13" />\n</shape>\n')
 print('android project patched')
+
+# --- versionCode must grow on every build so a new APK installs over the old one
+gp = os.path.join(ROOT, 'android', 'app', 'build.gradle')
+gs = open(gp, encoding='utf-8').read()
+code = os.environ.get('VERSION_CODE', '1')
+gs = re.sub(r'versionCode\s+\d+', 'versionCode ' + code, gs)
+gs = re.sub(r'versionName\s+"[^"]*"', 'versionName "2.' + code + '"', gs)
+open(gp, 'w', encoding='utf-8').write(gs)
+print('versionCode', code)

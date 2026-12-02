@@ -28,9 +28,13 @@ jobs:
         run: npm ci
 
       - name: Generate and patch Android project
+        env:
+          VERSION_CODE: ${{ github.run_number }}
         run: |
           npx cap add android
           python3 scripts/patch-android.py
+          # fixed signing key: every build is signed identically, so it installs as an update over the previous one
+          mkdir -p ~/.android && cp keystore/debug.keystore ~/.android/debug.keystore
           npx cap sync android
           chmod +x android/gradlew
 
