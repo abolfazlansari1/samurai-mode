@@ -60,6 +60,7 @@
   }
   function floater(x, y, text, col, size) { G.fl.push({ x, y, vy: -46, life: 0.9, max: 0.9, text, col: col || '#fff', size: size || 20 }); }
   function slashArc(f, style, col, big) {
+    if (f === G.p && Sprite.active() && Sprite.slash(f, style, big)) return;
     G.arcs.push({ x: f.x + f.face * 18 * f.scale, y: f.y - 72 * f.scale, face: f.face, style, col, r: (big ? 96 : 78) * f.scale, life: 0.2, max: 0.2 });
   }
   function addShake(v) { if (UI.S.shake) G.shake = Math.min(14, Math.max(G.shake, v)); }
@@ -189,7 +190,7 @@
     if (Input.buffered('dash', 130) && p.dashCd <= 0 && (p.onGround || (p.airDash && WS.abil.ad))) {
       p.st = 'dash'; p.dashT = 0.2; p.inv = Math.max(p.inv, 0.3); p.dashCd = 0.55; p.dashDir = Math.abs(ax) > 0.1 ? sign(ax) : p.face; p.face = p.dashDir;
       if (!p.onGround) { p.airDash = false; ring(p.x, p.y - 60, '#bfe3ff', 50, 0.25); }
-      p.blocking = false; Input.consume('dash'); Sound.play('dash'); dust(p.x, p.y, 6, -p.dashDir); return;
+      p.blocking = false; Input.consume('dash'); Sound.play('dash'); dust(p.x, p.y, 6, -p.dashDir); if (Sprite.active()) Sprite.dashFx(p); return;
     }
     // interact (bonfire, chest, tablet, door)
     if (Input.buffered('interact', 220) && G.near && p.onGround && !p.blocking) { Input.consume('interact'); doInteract(G.near); return; }
@@ -293,7 +294,7 @@
       if (!air && p.combo < 2 && Input.buffered('attack', 200)) { startAttack(p, p.combo + 1, false); return; }
       if (Input.buffered('dash', 130) && p.dashCd <= 0 && (p.onGround || (p.airDash && WS.abil.ad))) {
         p.st = 'dash'; p.dashT = 0.2; p.inv = Math.max(p.inv, 0.3); p.dashCd = 0.55; p.dashDir = Math.abs(ax) > 0.1 ? sign(ax) : p.face; p.face = p.dashDir;
-        if (!p.onGround) p.airDash = false; Input.consume('dash'); Sound.play('dash'); p.shine = false; return;
+        if (!p.onGround) p.airDash = false; Input.consume('dash'); Sound.play('dash'); p.shine = false; if (Sprite.active()) Sprite.dashFx(p); return;
       }
       if (Input.buffered('jump', 130) && p.onGround) { p.vy = -980; p.onGround = false; p.jumps = 1; Input.consume('jump'); Sound.play('jump'); p.st = 'idle'; return; }
     }
@@ -337,6 +338,7 @@
     G.combo++; G.comboT = 2.4; G.maxCombo = Math.max(G.maxCombo, G.combo); G.score += Math.round(dmg * 2 + G.combo * 2);
     const hx = e.x - dirx * 14, hy = e.y - 70 * e.scale;
     spark(hx, hy, heavy ? 16 : 9, heavy ? '#ffe9a8' : '#ffffff', heavy ? 420 : 300, 0.3);
+    if (Sprite.active()) Sprite.hit(hx, hy, dirx, heavy);
     ring(hx, hy, '#ffffff', heavy ? 70 : 44, 0.22);
     Sound.play(heavy ? 'heavy' : 'hit'); Sound.vibrate(heavy ? 35 : 18);
     G.freeze = heavy ? 0.1 : 0.055; addShake(heavy ? 7 : 3.5);
@@ -361,6 +363,7 @@
     addSpirit(Math.round((e.def.score || 100) / 3), e.x, e.y - 70 * e.scale);
     if (e.weapon) G.parts.push({ k: 'weapon', x: e.x + e.face * 20 * e.scale, y: e.y - 90 * e.scale, vx: dirx * rnd(120, 260), vy: -rnd(380, 620), rot: 0, vr: rnd(-10, 10), wt: e.weapon, life: 3.6, max: 3.6, sc: e.scale });
     if (G.enc && !G.enc.boss && G.enc.def.groups && G.enc.gi >= G.enc.def.groups.length && !G.en.some(o => !o.dead && o !== e)) { G.slow = 0.22; G.slowT = 0.7; G.zoom = Math.max(G.zoom, 1.05); addShake(6); }
+    if (Sprite.active()) Sprite.killFx(e.x, e.y, e.scale);
     Sound.play('die'); spirit(e.x, e.y); ring(e.x, e.y - 60 * e.scale, '#ffffff', 90, 0.35);
     if (!e.boss && Math.random() < 0.07) G.pick.push({ x: e.x, y: GY, kind: 'hp', t: 0 });
     if (e.boss) {
@@ -1254,6 +1257,7 @@
   }
 
   function updateFx(dt) {
+    Sprite.fxUpdate(dt);
     for (const k of G.parts) {
       k.life -= dt;
       if (k.k === 'weapon') {
@@ -1309,7 +1313,7 @@
     // weapon trail
     if (f.rg) {
       const tip = f.rg.tip, wx = f.x + f.face * f.scale * tip.x, wy = f.y + f.scale * tip.y;
-      if (f.trailOn) f.trail.push({ x: wx, y: wy, life: 0.16 });
+      if (f.trailOn && !(f === G.p && Sprite.active())) f.trail.push({ x: wx, y: wy, life: 0.16 });
       for (const t of f.trail) t.life -= dt;
       f.trail = f.trail.filter(t => t.life > 0);
       if (f.trail.length > 1) {
@@ -1351,6 +1355,8 @@
         g.strokeStyle = '#b3282d'; g.lineWidth = 2; g.beginPath(); g.moveTo(-24, 0); g.lineTo(-30, -4); g.moveTo(-24, 0); g.lineTo(-30, 4); g.stroke();
         if (o.own === 'p') { g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(190,230,255,0.7)'; g.lineWidth = 5; g.beginPath(); g.moveTo(-30, 0); g.lineTo(18, 0); g.stroke(); }
         g.restore();
+      } else if (o.k === 'shuriken' && Sprite.active() && Sprite.shuriken(g, o)) {
+        if (o.own === 'p') { g.save(); g.translate(o.x, o.y); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(190,230,255,0.7)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 15, 0, 7); g.stroke(); g.restore(); }
       } else if (o.k === 'shuriken') {
         g.save(); g.translate(o.x, o.y); g.rotate(o.rot || 0);
         g.fillStyle = '#c9ced6'; g.beginPath();
@@ -1358,6 +1364,8 @@
         g.closePath(); g.fill(); g.fillStyle = '#1a1a22'; g.beginPath(); g.arc(0, 0, 2, 0, 7); g.fill();
         if (o.own === 'p') { g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(190,230,255,0.7)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 12, 0, 7); g.stroke(); }
         g.restore();
+      } else if (o.k === 'wave' && o.own === 'p' && Sprite.active()) {
+        Sprite.wave(g, o);
       } else if (o.k === 'wave') {
         const col = o.own === 'p' ? [150, 215, 255] : [255, 80, 100], fade = Math.min(1, o.life * 3);
         g.save(); g.translate(o.x, o.y - o.h / 2); g.scale(o.face, 1); g.globalCompositeOperation = 'lighter';
@@ -1411,6 +1419,7 @@
       if (k.k === 'dust') { g.fillStyle = `rgba(210,200,190,${Math.max(0, k.life / k.max) * 0.35})`; g.beginPath(); g.arc(k.x, k.y, k.size * (1.4 - k.life / k.max * 0.6), 0, 7); g.fill(); }
     }
     for (const a of G.arcs) drawArc(a);
+    Sprite.fxDraw(g);
   }
 
   function drawPickups() {
@@ -1719,6 +1728,13 @@
     if (HU.ki > 0.5) { const kg = g.createLinearGradient(-20, 20, 20, -20); kg.addColorStop(0, kiFull ? '#ffb020' : '#2d79c7'); kg.addColorStop(1, kiFull ? '#fff0a0' : '#8fd4ff'); g.strokeStyle = kg; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 19, -Math.PI / 2, -Math.PI / 2 + HU.ki / 100 * Math.PI * 2); g.stroke(); }
     g.strokeStyle = goldEdge(-22, -22, 44, 44); g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 22.5, 0, 7); g.stroke();
     const rg = g.createRadialGradient(-3, -4, 1, 0, 0, 13); rg.addColorStop(0, '#ff7a7f'); rg.addColorStop(1, '#a8151c'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 12.5, 0, 7); g.fill();
+    if (Sprite.active() && Sprite.fxReady) {
+      g.save(); g.beginPath(); g.arc(0, 0, 16.5, 0, 7); g.clip();
+      const bgp = g.createRadialGradient(0, -4, 2, 0, 0, 18); bgp.addColorStop(0, '#2b3350'); bgp.addColorStop(1, '#0c0e18'); g.fillStyle = bgp; g.fillRect(-20, -20, 40, 40);
+      Sprite.face(g, (HU.hurt > 0.15 || low || p.dead) ? 'face_angry' : 'face_calm', 2.5, -3, 38);
+      if (HU.hurt > 0) { g.fillStyle = `rgba(255,30,40,${HU.hurt * 0.45})`; g.fillRect(-20, -20, 40, 40); }
+      g.restore();
+    }
     if (kiFull) { g.save(); g.rotate(G.t * 1.5); g.strokeStyle = 'rgba(255,230,140,0.9)'; g.lineWidth = 1.6; for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(15, 0); g.lineTo(19, 0); g.stroke(); } g.restore(); }
     g.restore();
     // --- health
