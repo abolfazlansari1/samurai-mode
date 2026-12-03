@@ -38,3 +38,6 @@ Builds are signed with the key in `keystore/` and `versionCode` equals the CI ru
 - Source crops: `art/character_pack_src/` (unchanged pack candidates). Atlas builder: `python3 tools/build_char_atlas.py` -> `www/assets/char/samurai_atlas.png` + `www/js/sprite_manifest.js`.
 - Runtime: `www/js/sprite.js` only changes how the player is drawn. Physics, hitboxes, attack phases, AI, controls, saves are untouched. The procedural `Rig` is still the fallback (Settings > "Painted character art", or automatic if the atlas fails to load).
 - Debug overlay (frame bounds, pivot, blade tip, state/frame name): Settings > "Character debug overlay" or `?debug=1`.
+
+## Painted world props (art sheet)
+`tools/cut_sheet.py` cuts the concept sheet (VFX, props, bosses, UI, items, hero) into `art/sheet_cut/`. `tools/build_props_atlas.py` packs the props into `www/assets/world/props_atlas.png` + `www/js/props_manifest.js`; `www/js/props.js` draws them (torii, lanterns, trees, bamboo, rocks, banners) behind all fighters, per theme, tinted to match the night palette. Decoration only, no collision.

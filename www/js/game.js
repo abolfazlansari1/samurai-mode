@@ -1574,6 +1574,7 @@
     Art.draw(g, cam, G.camY, W, G.t);
     g.save(); g.translate(-cam, G.camY * 0.9);
     const inWorld = G.mode !== 'menu' && G.room;
+    Props.draw(g, cam, W, G.len || 4000, Math.max(0, Art.themeIdx()));
     if (inWorld) { drawEdges(); drawPlats(T); drawObjs(T); }
     // snow footprints
     for (const f of G.foot) { g.fillStyle = `rgba(110,140,185,${0.35 * (1 - f.t / 9)})`; g.beginPath(); g.ellipse(f.x, f.y + 3, 7, 2.4, 0, 0, 7); g.fill(); }
@@ -1868,7 +1869,7 @@
   document.getElementById('btn-pause').addEventListener('pointerdown', e => { e.preventDefault(); pause(); });
   document.getElementById('dialog').addEventListener('pointerdown', () => hideDialog());
   Input.onPause(() => { if (G.mode === 'play') pause(); else if (G.mode === 'pause') resume(); else if (G.mode === 'rest') closeRest(); else if (UI.cur === 'map') { MAPTRAVEL = false; UI.show(G.mode === 'rest' ? 'rest' : 'pause'); } });
-  Sprite.init();
+  Sprite.init(); Props.init();
   Input.onAny(() => Sound.init());
   window.addEventListener('pointerdown', () => Sound.init(), { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play') pause(); });
