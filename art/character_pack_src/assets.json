@@ -1,0 +1,1665 @@
+{
+  "project": "Samurai Shadow",
+  "asset_pack_version": "1.0",
+  "source_images": [
+    {
+      "file": "source_atlases/samurai_main_transparent_atlas.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "source_atlases/samurai_secondary_reference_atlas.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA"
+    }
+  ],
+  "regions": {
+    "character_animation_rows.png": [
+      0,
+      0,
+      1435,
+      390
+    ],
+    "character_portraits_and_equipment.png": [
+      1080,
+      0,
+      1672,
+      590
+    ],
+    "combat_vfx_rows.png": [
+      0,
+      250,
+      1435,
+      590
+    ],
+    "environment_props_and_ui.png": [
+      0,
+      575,
+      1672,
+      941
+    ],
+    "environment_and_platforms.png": [
+      0,
+      700,
+      1435,
+      941
+    ],
+    "hud_controls.png": [
+      1210,
+      570,
+      1672,
+      941
+    ]
+  },
+  "isolated_candidates": [
+    {
+      "file": "character_candidates/candidate_001.png",
+      "source_bbox_xywh": [
+        1575,
+        7,
+        93,
+        134
+      ],
+      "pixel_area": 8785,
+      "centroid": [
+        1620.4,
+        79.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_002.png",
+      "source_bbox_xywh": [
+        20,
+        9,
+        84,
+        118
+      ],
+      "pixel_area": 4833,
+      "centroid": [
+        66.7,
+        70.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_003.png",
+      "source_bbox_xywh": [
+        658,
+        9,
+        94,
+        117
+      ],
+      "pixel_area": 4296,
+      "centroid": [
+        703.9,
+        66.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_004.png",
+      "source_bbox_xywh": [
+        110,
+        10,
+        55,
+        116
+      ],
+      "pixel_area": 3936,
+      "centroid": [
+        139.8,
+        72.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_005.png",
+      "source_bbox_xywh": [
+        178,
+        10,
+        68,
+        116
+      ],
+      "pixel_area": 4338,
+      "centroid": [
+        206.5,
+        72.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_006.png",
+      "source_bbox_xywh": [
+        257,
+        10,
+        70,
+        117
+      ],
+      "pixel_area": 4133,
+      "centroid": [
+        292.0,
+        72.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_007.png",
+      "source_bbox_xywh": [
+        335,
+        10,
+        78,
+        117
+      ],
+      "pixel_area": 4095,
+      "centroid": [
+        376.4,
+        73.0
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_008.png",
+      "source_bbox_xywh": [
+        424,
+        10,
+        65,
+        117
+      ],
+      "pixel_area": 3953,
+      "centroid": [
+        458.1,
+        71.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_009.png",
+      "source_bbox_xywh": [
+        505,
+        10,
+        71,
+        116
+      ],
+      "pixel_area": 4068,
+      "centroid": [
+        537.8,
+        72.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_010.png",
+      "source_bbox_xywh": [
+        591,
+        10,
+        66,
+        117
+      ],
+      "pixel_area": 4100,
+      "centroid": [
+        620.4,
+        72.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_011.png",
+      "source_bbox_xywh": [
+        1445,
+        10,
+        223,
+        362
+      ],
+      "pixel_area": 42708,
+      "centroid": [
+        1552.2,
+        198.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_012.png",
+      "source_bbox_xywh": [
+        756,
+        14,
+        86,
+        112
+      ],
+      "pixel_area": 4032,
+      "centroid": [
+        799.6,
+        65.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_013.png",
+      "source_bbox_xywh": [
+        925,
+        23,
+        94,
+        102
+      ],
+      "pixel_area": 3642,
+      "centroid": [
+        972.6,
+        68.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_014.png",
+      "source_bbox_xywh": [
+        1015,
+        22,
+        95,
+        104
+      ],
+      "pixel_area": 3807,
+      "centroid": [
+        1063.9,
+        68.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_015.png",
+      "source_bbox_xywh": [
+        1109,
+        22,
+        97,
+        103
+      ],
+      "pixel_area": 3978,
+      "centroid": [
+        1157.6,
+        67.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_016.png",
+      "source_bbox_xywh": [
+        1291,
+        22,
+        59,
+        103
+      ],
+      "pixel_area": 3478,
+      "centroid": [
+        1321.5,
+        69.1
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_017.png",
+      "source_bbox_xywh": [
+        1366,
+        24,
+        60,
+        102
+      ],
+      "pixel_area": 3378,
+      "centroid": [
+        1398.8,
+        70.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_018.png",
+      "source_bbox_xywh": [
+        845,
+        29,
+        76,
+        97
+      ],
+      "pixel_area": 3671,
+      "centroid": [
+        889.0,
+        75.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_019.png",
+      "source_bbox_xywh": [
+        1203,
+        41,
+        69,
+        83
+      ],
+      "pixel_area": 3544,
+      "centroid": [
+        1239.9,
+        86.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_020.png",
+      "source_bbox_xywh": [
+        194,
+        139,
+        74,
+        109
+      ],
+      "pixel_area": 3840,
+      "centroid": [
+        232.1,
+        196.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_021.png",
+      "source_bbox_xywh": [
+        279,
+        140,
+        79,
+        108
+      ],
+      "pixel_area": 3855,
+      "centroid": [
+        315.1,
+        196.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_022.png",
+      "source_bbox_xywh": [
+        447,
+        141,
+        65,
+        101
+      ],
+      "pixel_area": 2838,
+      "centroid": [
+        479.5,
+        188.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_023.png",
+      "source_bbox_xywh": [
+        502,
+        141,
+        95,
+        107
+      ],
+      "pixel_area": 3220,
+      "centroid": [
+        548.7,
+        194.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_024.png",
+      "source_bbox_xywh": [
+        15,
+        142,
+        86,
+        92
+      ],
+      "pixel_area": 3445,
+      "centroid": [
+        61.3,
+        188.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_025.png",
+      "source_bbox_xywh": [
+        364,
+        142,
+        78,
+        106
+      ],
+      "pixel_area": 4052,
+      "centroid": [
+        406.8,
+        200.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_026.png",
+      "source_bbox_xywh": [
+        717,
+        143,
+        116,
+        109
+      ],
+      "pixel_area": 4338,
+      "centroid": [
+        765.6,
+        193.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_027.png",
+      "source_bbox_xywh": [
+        954,
+        142,
+        125,
+        109
+      ],
+      "pixel_area": 4097,
+      "centroid": [
+        1008.9,
+        192.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_028.png",
+      "source_bbox_xywh": [
+        1200,
+        142,
+        77,
+        108
+      ],
+      "pixel_area": 3500,
+      "centroid": [
+        1240.8,
+        191.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_029.png",
+      "source_bbox_xywh": [
+        1380,
+        143,
+        73,
+        105
+      ],
+      "pixel_area": 4109,
+      "centroid": [
+        1417.6,
+        199.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_030.png",
+      "source_bbox_xywh": [
+        107,
+        145,
+        78,
+        102
+      ],
+      "pixel_area": 3752,
+      "centroid": [
+        153.3,
+        198.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_031.png",
+      "source_bbox_xywh": [
+        598,
+        144,
+        99,
+        104
+      ],
+      "pixel_area": 3878,
+      "centroid": [
+        646.5,
+        187.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_032.png",
+      "source_bbox_xywh": [
+        843,
+        145,
+        86,
+        103
+      ],
+      "pixel_area": 3465,
+      "centroid": [
+        890.3,
+        193.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_033.png",
+      "source_bbox_xywh": [
+        1085,
+        145,
+        105,
+        101
+      ],
+      "pixel_area": 3868,
+      "centroid": [
+        1136.8,
+        197.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_034.png",
+      "source_bbox_xywh": [
+        1289,
+        144,
+        90,
+        106
+      ],
+      "pixel_area": 3482,
+      "centroid": [
+        1324.6,
+        193.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_035.png",
+      "source_bbox_xywh": [
+        810,
+        256,
+        72,
+        115
+      ],
+      "pixel_area": 4100,
+      "centroid": [
+        849.8,
+        314.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_036.png",
+      "source_bbox_xywh": [
+        198,
+        259,
+        104,
+        116
+      ],
+      "pixel_area": 3833,
+      "centroid": [
+        248.8,
+        324.1
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_037.png",
+      "source_bbox_xywh": [
+        13,
+        261,
+        86,
+        116
+      ],
+      "pixel_area": 4882,
+      "centroid": [
+        57.4,
+        321.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_038.png",
+      "source_bbox_xywh": [
+        107,
+        261,
+        84,
+        110
+      ],
+      "pixel_area": 3693,
+      "centroid": [
+        148.3,
+        310.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_039.png",
+      "source_bbox_xywh": [
+        614,
+        262,
+        112,
+        124
+      ],
+      "pixel_area": 5180,
+      "centroid": [
+        677.3,
+        323.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_040.png",
+      "source_bbox_xywh": [
+        1001,
+        263,
+        101,
+        105
+      ],
+      "pixel_area": 3814,
+      "centroid": [
+        1063.5,
+        322.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_041.png",
+      "source_bbox_xywh": [
+        522,
+        264,
+        103,
+        105
+      ],
+      "pixel_area": 3936,
+      "centroid": [
+        587.2,
+        320.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_042.png",
+      "source_bbox_xywh": [
+        1222,
+        270,
+        146,
+        114
+      ],
+      "pixel_area": 7322,
+      "centroid": [
+        1314.1,
+        326.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_043.png",
+      "source_bbox_xywh": [
+        418,
+        272,
+        131,
+        105
+      ],
+      "pixel_area": 4823,
+      "centroid": [
+        487.9,
+        315.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_044.png",
+      "source_bbox_xywh": [
+        297,
+        275,
+        115,
+        96
+      ],
+      "pixel_area": 4829,
+      "centroid": [
+        360.8,
+        322.0
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_045.png",
+      "source_bbox_xywh": [
+        878,
+        275,
+        131,
+        110
+      ],
+      "pixel_area": 6865,
+      "centroid": [
+        947.6,
+        332.1
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_046.png",
+      "source_bbox_xywh": [
+        708,
+        281,
+        107,
+        106
+      ],
+      "pixel_area": 4149,
+      "centroid": [
+        775.7,
+        333.1
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_047.png",
+      "source_bbox_xywh": [
+        1093,
+        281,
+        136,
+        106
+      ],
+      "pixel_area": 5864,
+      "centroid": [
+        1154.9,
+        338.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_048.png",
+      "source_bbox_xywh": [
+        1467,
+        311,
+        102,
+        153
+      ],
+      "pixel_area": 8596,
+      "centroid": [
+        1518.6,
+        378.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "character_candidates/candidate_049.png",
+      "source_bbox_xywh": [
+        1370,
+        338,
+        71,
+        41
+      ],
+      "pixel_area": 1435,
+      "centroid": [
+        1402.0,
+        359.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_050.png",
+      "source_bbox_xywh": [
+        1492,
+        381,
+        170,
+        217
+      ],
+      "pixel_area": 19320,
+      "centroid": [
+        1591.5,
+        509.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_051.png",
+      "source_bbox_xywh": [
+        1356,
+        382,
+        69,
+        53
+      ],
+      "pixel_area": 1760,
+      "centroid": [
+        1394.9,
+        404.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_052.png",
+      "source_bbox_xywh": [
+        1437,
+        382,
+        31,
+        36
+      ],
+      "pixel_area": 688,
+      "centroid": [
+        1452.2,
+        400.0
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_053.png",
+      "source_bbox_xywh": [
+        253,
+        387,
+        161,
+        109
+      ],
+      "pixel_area": 6543,
+      "centroid": [
+        327.5,
+        450.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_054.png",
+      "source_bbox_xywh": [
+        419,
+        387,
+        159,
+        111
+      ],
+      "pixel_area": 5008,
+      "centroid": [
+        468.7,
+        436.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_055.png",
+      "source_bbox_xywh": [
+        122,
+        392,
+        117,
+        99
+      ],
+      "pixel_area": 6408,
+      "centroid": [
+        185.9,
+        440.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_056.png",
+      "source_bbox_xywh": [
+        21,
+        407,
+        86,
+        77
+      ],
+      "pixel_area": 2719,
+      "centroid": [
+        55.7,
+        446.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_057.png",
+      "source_bbox_xywh": [
+        1037,
+        406,
+        47,
+        91
+      ],
+      "pixel_area": 1797,
+      "centroid": [
+        1064.5,
+        450.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_058.png",
+      "source_bbox_xywh": [
+        743,
+        409,
+        95,
+        86
+      ],
+      "pixel_area": 5340,
+      "centroid": [
+        789.9,
+        458.0
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_059.png",
+      "source_bbox_xywh": [
+        854,
+        410,
+        125,
+        91
+      ],
+      "pixel_area": 5285,
+      "centroid": [
+        912.3,
+        462.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_060.png",
+      "source_bbox_xywh": [
+        1309,
+        417,
+        173,
+        84
+      ],
+      "pixel_area": 8577,
+      "centroid": [
+        1382.4,
+        468.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_061.png",
+      "source_bbox_xywh": [
+        551,
+        423,
+        83,
+        73
+      ],
+      "pixel_area": 2338,
+      "centroid": [
+        597.5,
+        471.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_062.png",
+      "source_bbox_xywh": [
+        640,
+        425,
+        100,
+        73
+      ],
+      "pixel_area": 4811,
+      "centroid": [
+        687.9,
+        464.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_063.png",
+      "source_bbox_xywh": [
+        1089,
+        429,
+        78,
+        69
+      ],
+      "pixel_area": 3549,
+      "centroid": [
+        1129.0,
+        468.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_064.png",
+      "source_bbox_xywh": [
+        1172,
+        444,
+        62,
+        54
+      ],
+      "pixel_area": 2139,
+      "centroid": [
+        1199.8,
+        472.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_065.png",
+      "source_bbox_xywh": [
+        1240,
+        452,
+        65,
+        47
+      ],
+      "pixel_area": 1818,
+      "centroid": [
+        1267.7,
+        478.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_066.png",
+      "source_bbox_xywh": [
+        504,
+        464,
+        40,
+        28
+      ],
+      "pixel_area": 643,
+      "centroid": [
+        522.5,
+        478.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_067.png",
+      "source_bbox_xywh": [
+        985,
+        466,
+        54,
+        31
+      ],
+      "pixel_area": 939,
+      "centroid": [
+        1012.3,
+        483.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_068.png",
+      "source_bbox_xywh": [
+        134,
+        516,
+        116,
+        71
+      ],
+      "pixel_area": 4498,
+      "centroid": [
+        189.2,
+        556.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_069.png",
+      "source_bbox_xywh": [
+        266,
+        517,
+        119,
+        70
+      ],
+      "pixel_area": 4269,
+      "centroid": [
+        320.9,
+        555.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_070.png",
+      "source_bbox_xywh": [
+        995,
+        518,
+        47,
+        74
+      ],
+      "pixel_area": 2041,
+      "centroid": [
+        1017.2,
+        559.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_071.png",
+      "source_bbox_xywh": [
+        829,
+        521,
+        149,
+        73
+      ],
+      "pixel_area": 3425,
+      "centroid": [
+        892.3,
+        567.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_072.png",
+      "source_bbox_xywh": [
+        1064,
+        521,
+        48,
+        69
+      ],
+      "pixel_area": 2298,
+      "centroid": [
+        1087.8,
+        558.0
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_073.png",
+      "source_bbox_xywh": [
+        547,
+        522,
+        147,
+        62
+      ],
+      "pixel_area": 4414,
+      "centroid": [
+        622.0,
+        555.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_074.png",
+      "source_bbox_xywh": [
+        405,
+        524,
+        106,
+        65
+      ],
+      "pixel_area": 2573,
+      "centroid": [
+        451.8,
+        555.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_075.png",
+      "source_bbox_xywh": [
+        1139,
+        524,
+        32,
+        61
+      ],
+      "pixel_area": 1157,
+      "centroid": [
+        1153.7,
+        558.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_076.png",
+      "source_bbox_xywh": [
+        672,
+        527,
+        147,
+        62
+      ],
+      "pixel_area": 3142,
+      "centroid": [
+        760.0,
+        568.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_077.png",
+      "source_bbox_xywh": [
+        15,
+        528,
+        87,
+        57
+      ],
+      "pixel_area": 3067,
+      "centroid": [
+        54.9,
+        559.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "effects/candidate_078.png",
+      "source_bbox_xywh": [
+        1448,
+        528,
+        39,
+        39
+      ],
+      "pixel_area": 736,
+      "centroid": [
+        1468.0,
+        546.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_079.png",
+      "source_bbox_xywh": [
+        16,
+        596,
+        212,
+        66
+      ],
+      "pixel_area": 4372,
+      "centroid": [
+        106.0,
+        625.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_080.png",
+      "source_bbox_xywh": [
+        240,
+        596,
+        173,
+        41
+      ],
+      "pixel_area": 1854,
+      "centroid": [
+        319.4,
+        607.1
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_081.png",
+      "source_bbox_xywh": [
+        1269,
+        601,
+        238,
+        79
+      ],
+      "pixel_area": 11057,
+      "centroid": [
+        1368.9,
+        634.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_082.png",
+      "source_bbox_xywh": [
+        1513,
+        608,
+        97,
+        63
+      ],
+      "pixel_area": 5776,
+      "centroid": [
+        1561.1,
+        639.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_083.png",
+      "source_bbox_xywh": [
+        1618,
+        613,
+        51,
+        52
+      ],
+      "pixel_area": 2138,
+      "centroid": [
+        1642.9,
+        638.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_084.png",
+      "source_bbox_xywh": [
+        449,
+        619,
+        141,
+        75
+      ],
+      "pixel_area": 3673,
+      "centroid": [
+        510.6,
+        673.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_085.png",
+      "source_bbox_xywh": [
+        821,
+        622,
+        118,
+        88
+      ],
+      "pixel_area": 3520,
+      "centroid": [
+        882.6,
+        686.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_086.png",
+      "source_bbox_xywh": [
+        254,
+        627,
+        161,
+        20
+      ],
+      "pixel_area": 2055,
+      "centroid": [
+        330.5,
+        637.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_087.png",
+      "source_bbox_xywh": [
+        956,
+        632,
+        53,
+        77
+      ],
+      "pixel_area": 1164,
+      "centroid": [
+        981.6,
+        682.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_088.png",
+      "source_bbox_xywh": [
+        222,
+        655,
+        175,
+        86
+      ],
+      "pixel_area": 3953,
+      "centroid": [
+        308.0,
+        679.3
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_089.png",
+      "source_bbox_xywh": [
+        616,
+        660,
+        94,
+        34
+      ],
+      "pixel_area": 1650,
+      "centroid": [
+        663.4,
+        680.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_090.png",
+      "source_bbox_xywh": [
+        17,
+        665,
+        199,
+        35
+      ],
+      "pixel_area": 2187,
+      "centroid": [
+        101.3,
+        679.1
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_091.png",
+      "source_bbox_xywh": [
+        1541,
+        684,
+        55,
+        55
+      ],
+      "pixel_area": 2366,
+      "centroid": [
+        1567.8,
+        710.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_092.png",
+      "source_bbox_xywh": [
+        361,
+        689,
+        1225,
+        237
+      ],
+      "pixel_area": 148194,
+      "centroid": [
+        1017.8,
+        827.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_093.png",
+      "source_bbox_xywh": [
+        1481,
+        690,
+        52,
+        52
+      ],
+      "pixel_area": 2132,
+      "centroid": [
+        1506.0,
+        715.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_094.png",
+      "source_bbox_xywh": [
+        1605,
+        692,
+        54,
+        55
+      ],
+      "pixel_area": 2327,
+      "centroid": [
+        1631.4,
+        718.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_095.png",
+      "source_bbox_xywh": [
+        11,
+        698,
+        195,
+        24
+      ],
+      "pixel_area": 1620,
+      "centroid": [
+        104.2,
+        710.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_096.png",
+      "source_bbox_xywh": [
+        243,
+        706,
+        105,
+        22
+      ],
+      "pixel_area": 1371,
+      "centroid": [
+        292.2,
+        718.2
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_097.png",
+      "source_bbox_xywh": [
+        16,
+        731,
+        336,
+        191
+      ],
+      "pixel_area": 38128,
+      "centroid": [
+        188.1,
+        850.5
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_098.png",
+      "source_bbox_xywh": [
+        1529,
+        741,
+        82,
+        82
+      ],
+      "pixel_area": 5270,
+      "centroid": [
+        1569.6,
+        781.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_099.png",
+      "source_bbox_xywh": [
+        1474,
+        755,
+        52,
+        53
+      ],
+      "pixel_area": 2137,
+      "centroid": [
+        1499.6,
+        780.8
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_100.png",
+      "source_bbox_xywh": [
+        1613,
+        764,
+        50,
+        50
+      ],
+      "pixel_area": 1998,
+      "centroid": [
+        1637.4,
+        788.7
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_101.png",
+      "source_bbox_xywh": [
+        474,
+        802,
+        85,
+        96
+      ],
+      "pixel_area": 3522,
+      "centroid": [
+        511.8,
+        865.4
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_102.png",
+      "source_bbox_xywh": [
+        1604,
+        831,
+        55,
+        55
+      ],
+      "pixel_area": 2386,
+      "centroid": [
+        1630.8,
+        857.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "ui/candidate_103.png",
+      "source_bbox_xywh": [
+        1607,
+        891,
+        49,
+        35
+      ],
+      "pixel_area": 1422,
+      "centroid": [
+        1630.9,
+        908.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_104.png",
+      "source_bbox_xywh": [
+        789,
+        897,
+        173,
+        29
+      ],
+      "pixel_area": 3809,
+      "centroid": [
+        872.5,
+        913.0
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_105.png",
+      "source_bbox_xywh": [
+        360,
+        901,
+        228,
+        25
+      ],
+      "pixel_area": 4801,
+      "centroid": [
+        472.6,
+        914.6
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    },
+    {
+      "file": "environment_and_props/candidate_106.png",
+      "source_bbox_xywh": [
+        601,
+        902,
+        172,
+        24
+      ],
+      "pixel_area": 3436,
+      "centroid": [
+        687.8,
+        913.9
+      ],
+      "note": "Alpha-connected candidate crop; inspect before runtime use."
+    }
+  ],
+  "animation_warning": "Generated atlas poses are concept frames, not a guaranteed uniform animation sequence. Do not blindly play candidates in filename order. Inspect and curate frames, normalize pivots, and author explicit frame timing and combat events.",
+  "canvas_integration": {
+    "engine": "Custom JavaScript ES2020 Canvas 2D",
+    "recommended_initial_use": "Use the full RGBA atlases and cropped candidates as art references; curate a clean idle/run/jump/attack sequence before replacing Rig.",
+    "preserve": [
+      "Existing player physics and movement",
+      "Existing attack hitboxes and timing",
+      "Wind-up / active / recovery phases",
+      "Existing controls and save compatibility",
+      "Capacitor 7 and GitHub Actions build pipeline"
+    ],
+    "drawImage": "Use atlas source rectangles and destination rectangles; keep character feet aligned to a shared baseline/pivot."
+  }
+}

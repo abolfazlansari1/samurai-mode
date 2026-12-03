@@ -19,7 +19,7 @@ const UI = (() => {
       hSpecial: 'Special', hSpecialT: 'Fill the ki bar by landing hits, then unleash the Crescent Wave.',
       hRed: 'Red flash', hRedT: 'A red glow on an enemy means an unblockable attack is coming. Dash or jump.',
       continue: 'Continue', newGame: 'New game', confirmNew: 'Start over? Your saved progress will be erased.', yes: 'Erase and start', no: 'Cancel',
-      bonfire: 'Bonfire', offerHint: 'Spend spirit to grow stronger', travelHint: 'Walk the flame to another bonfire', pickFire: 'Choose a lit bonfire', offerings: 'Offerings', travel: 'Travel', leave: 'Leave', map: 'Map', keepExploring: 'Keep exploring',
+      bonfire: 'Bonfire', paintedArt: 'Painted character art', debugArt: 'Character debug overlay', offerHint: 'Spend spirit to grow stronger', travelHint: 'Walk the flame to another bonfire', pickFire: 'Choose a lit bonfire', offerings: 'Offerings', travel: 'Travel', leave: 'Leave', map: 'Map', keepExploring: 'Keep exploring',
       foesNear: 'Enemies are too close to rest', fireLit: 'Bonfire lit', lightFire: 'Light', rest: 'Rest', open: 'Open', read: 'Read', enter: 'Enter',
       youDied: 'You died', felled: 'Defeated', gotItem: 'Obtained', sealed: 'A seal blocks the way', noSpirit: 'Not enough spirit', maxed: 'Max',
       spirit: 'Spirit', lostBack: 'Lost spirit recovered', explored: 'Explored', shards: 'Heart shards', deaths: 'Deaths',
@@ -65,7 +65,7 @@ const UI = (() => {
       hSpecial: 'ویژه', hSpecialT: 'با زدن ضربه نوار کی را پر کنید و موج هلالی را آزاد کنید.',
       hRed: 'درخشش قرمز', hRedT: 'درخشش قرمز روی دشمن یعنی حمله غیرقابل دفاع در راه است. دش بزنید یا بپرید.',
       continue: 'ادامه', newGame: 'بازی جدید', confirmNew: 'از اول شروع شود؟ پیشرفت ذخیره‌شده پاک می‌شود.', yes: 'پاک کن و شروع کن', no: 'انصراف',
-      bonfire: 'آتش اردو', offerHint: 'روح را خرج قوی‌تر شدن کن', travelHint: 'از میان شعله به آتش دیگر برو', pickFire: 'یک آتش روشن را انتخاب کن', offerings: 'تقدیمی‌ها', travel: 'سفر سریع', leave: 'خروج', map: 'نقشه', keepExploring: 'ادامه‌ی گشت‌وگذار',
+      bonfire: 'آتش اردو', paintedArt: 'گرافیک نقاشی‌شدهٔ شخصیت', debugArt: 'نمایش اطلاعات اشکال شخصیت', offerHint: 'روح را خرج قوی‌تر شدن کن', travelHint: 'از میان شعله به آتش دیگر برو', pickFire: 'یک آتش روشن را انتخاب کن', offerings: 'تقدیمی‌ها', travel: 'سفر سریع', leave: 'خروج', map: 'نقشه', keepExploring: 'ادامه‌ی گشت‌وگذار',
       foesNear: 'دشمن نزدیک است، نمی‌شود استراحت کرد', fireLit: 'آتش روشن شد', lightFire: 'روشن کن', rest: 'استراحت', open: 'باز کن', read: 'بخوان', enter: 'ورود',
       youDied: 'مُردی', felled: 'شکست خورد', gotItem: 'دریافت شد', sealed: 'یک مُهر راه را بسته است', noSpirit: 'روح کافی نداری', maxed: 'حداکثر',
       spirit: 'روح', lostBack: 'روح از دست‌رفته برگشت', explored: 'کاوش‌شده', shards: 'تکه‌های قلب', deaths: 'مرگ‌ها',
@@ -95,7 +95,7 @@ const UI = (() => {
       advance: 'پیش برو', clearWave: 'همه را شکست بده', bossAppears: 'باس', perfect: 'عالی!', parry: 'پری!', kiReady: 'ویژه آماده است'
     }
   };
-  const DEFAULTS = { lang: 'en', sfx: 0.8, music: 0.5, vib: true, shake: true, ui: 1, diff: 1, unlocked: 1, best: {} };
+  const DEFAULTS = { lang: 'en', sfx: 0.8, music: 0.5, vib: true, shake: true, ui: 1, charArt: true, diff: 1, unlocked: 1, best: {} };
   let S = Object.assign({}, DEFAULTS), toastT = 0;
 
   function load() {
@@ -116,7 +116,7 @@ const UI = (() => {
     Sound.setVibrate(S.vib);
     document.documentElement.style.setProperty('--ui', S.ui);
     const q = id => document.getElementById(id);
-    q('set-sfx').value = S.sfx; q('set-music').value = S.music; q('set-vib').checked = S.vib;
+    q('set-sfx').value = S.sfx; q('set-music').value = S.music; q('set-vib').checked = S.vib; q('set-art').checked = S.charArt !== false; q('set-dbg').checked = !!(window.Sprite && Sprite.debug);
     q('set-gyro').checked = S.shake; q('set-ui').value = S.ui;
   }
 
@@ -139,6 +139,8 @@ const UI = (() => {
     q('set-sfx').addEventListener('input', e => { S.sfx = +e.target.value; applySettings(); save(); });
     q('set-sfx').addEventListener('change', () => Sound.play('hit'));
     q('set-music').addEventListener('input', e => { S.music = +e.target.value; applySettings(); save(); });
+    q('set-art').addEventListener('change', e => { S.charArt = e.target.checked; save(); });
+    q('set-dbg').addEventListener('change', e => { if (window.Sprite) Sprite.debug = e.target.checked; });
     q('set-vib').addEventListener('change', e => { S.vib = e.target.checked; applySettings(); save(); if (S.vib) Sound.vibrate(40); });
     q('set-gyro').addEventListener('change', e => { S.shake = e.target.checked; save(); });
     q('set-ui').addEventListener('input', e => { S.ui = +e.target.value; applySettings(); save(); });

@@ -137,7 +137,7 @@
       p.dashT -= dt; p.vx = p.dashDir * 900; p.vy = 0; p.sx = 1.16; p.sy = 0.94;
       p.pose = Rig.mix(p.pose, Rig.POSE.dash, 1 - Math.exp(-dt * 30));
       p.x += p.vx * dt; boundPlayer(p);
-      if (Math.random() < 0.7) G.parts.push({ k: 'ghost', x: p.x, y: p.y, face: p.face, life: 0.22, max: 0.22, pose: p.pose, sc: p.scale });
+      if (Math.random() < 0.7) G.parts.push({ k: 'ghost', x: p.x, y: p.y, face: p.face, life: 0.22, max: 0.22, pose: p.pose, sc: p.scale, fr: p._frame });
       if (p.dashT <= 0) { p.st = 'idle'; p.vx = p.dashDir * 200; }
       return;
     }
@@ -266,7 +266,7 @@
     else if (p.phase === 'f' && p.stT >= fD) { p.st = 'idle'; p.comboRst = 0.28; p.vx *= 0.4; return; }
 
     const u = p.phase === 'w' ? p.stT / wD : p.phase === 'a' ? p.stT / aD : p.stT / fD;
-    p.pose = Rig.attackPose(style, p.phase, Math.min(1, u));
+    p.pose = Rig.attackPose(style, p.phase, Math.min(1, u)); p.atkU = Math.min(1, u); p.atkStyle = style;
     p.trailOn = p.phase === 'a' || (p.phase === 'f' && p.stT < 0.08);
     p.shine = p.phase === 'a';
     p.vx *= Math.pow(0.0015, dt);
@@ -1291,7 +1291,7 @@
     g.fillStyle = `rgba(0,0,0,${0.35 * (1 - Math.min(0.7, air / 220)) * (f.alpha === undefined ? 1 : f.alpha)})`;
     g.beginPath(); g.ellipse(f.x, SY + 2, 30 * f.scale * (1 - air / 600), 7 * f.scale, 0, 0, 7); g.fill();
     if (f.alpha !== undefined && f.alpha <= 0.02) return;
-    Rig.draw(g, f, dt, T.rim, T.amb);
+    if (!((f === G.p || f === G.menuP) && Sprite.active() && Sprite.draw(g, f, dt))) Rig.draw(g, f, dt, T.rim, T.amb);
     // tele glow
     if (f.tele > 0.05) {
       g.save(); g.globalCompositeOperation = 'lighter';
@@ -1576,7 +1576,7 @@
     } else if (G.p) {
       for (const k of G.parts) if (k.k === 'ghost') {
         const a = k.life / k.max; g.save(); g.globalAlpha = a * 0.4;
-        Rig.draw(g, { x: k.x, y: k.y, face: k.face, scale: k.sc, pal: G.p.pal, head: 'topknot', weapon: 'katana', pose: k.pose, onGround: true, trail: [] }, 0, '#9ad0ff', null);
+        if (!(k.fr && Sprite.active() && Sprite.drawFrame(g, k.fr, k.x, k.y, k.face, k.sc))) Rig.draw(g, { x: k.x, y: k.y, face: k.face, scale: k.sc, pal: G.p.pal, head: 'topknot', weapon: 'katana', pose: k.pose, onGround: true, trail: [] }, 0, '#9ad0ff', null);
         g.restore();
       }
       drawFighter(G.p, T, dt);
@@ -1852,6 +1852,7 @@
   document.getElementById('btn-pause').addEventListener('pointerdown', e => { e.preventDefault(); pause(); });
   document.getElementById('dialog').addEventListener('pointerdown', () => hideDialog());
   Input.onPause(() => { if (G.mode === 'play') pause(); else if (G.mode === 'pause') resume(); else if (G.mode === 'rest') closeRest(); else if (UI.cur === 'map') { MAPTRAVEL = false; UI.show(G.mode === 'rest' ? 'rest' : 'pause'); } });
+  Sprite.init();
   Input.onAny(() => Sound.init());
   window.addEventListener('pointerdown', () => Sound.init(), { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play') pause(); });

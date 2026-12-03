@@ -33,3 +33,8 @@ Keyboard: A/D move, Space jump, J attack, K dash, L block, U special, Q heal, E 
 
 ## Updating
 Builds are signed with the key in `keystore/` and `versionCode` equals the CI run number, so each new APK installs over the previous one without uninstalling (from build 3 on; older builds used a random key and must be uninstalled once).
+
+## Painted protagonist (character art pack)
+- Source crops: `art/character_pack_src/` (unchanged pack candidates). Atlas builder: `python3 tools/build_char_atlas.py` -> `www/assets/char/samurai_atlas.png` + `www/js/sprite_manifest.js`.
+- Runtime: `www/js/sprite.js` only changes how the player is drawn. Physics, hitboxes, attack phases, AI, controls, saves are untouched. The procedural `Rig` is still the fallback (Settings > "Painted character art", or automatic if the atlas fails to load).
+- Debug overlay (frame bounds, pivot, blade tip, state/frame name): Settings > "Character debug overlay" or `?debug=1`.
