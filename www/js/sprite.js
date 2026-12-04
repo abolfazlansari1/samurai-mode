@@ -6,12 +6,15 @@
 const Sprite = (() => {
   const M = typeof SpriteManifest !== 'undefined' ? SpriteManifest : null;
   const LU = 0.866 / (M ? M.up : 2);          // local game units per atlas pixel (idle frame ~110 units tall)
+  const M4 = typeof Sprite4Manifest !== 'undefined' ? Sprite4Manifest : null;   // dark-coat protagonist (pack 4)
+  let img4 = null, ready4 = false;
   let img = null, fxImg = null, ready = false, fxReady = false, failed = false, debug = false;
   try { if (/[?&]debug=1/.test(location.search) || localStorage.getItem('samuraiShadow.debugArt') === '1') debug = true; } catch (e) { /* ignore */ }
 
   function init() {
     if (!M || img) return;
     img = new Image(); img.onload = () => { ready = true; }; img.onerror = () => { failed = true; console.warn('[Sprite] atlas failed - procedural rig used'); }; img.src = M.atlas;
+    if (M4) { img4 = new Image(); img4.onload = () => { ready4 = true; }; img4.onerror = () => console.warn('[Sprite] atlas4 failed - first character set used'); img4.src = M4.atlas; }
     fxImg = new Image(); fxImg.onload = () => { fxReady = true; }; fxImg.onerror = () => { console.warn('[Sprite] fx atlas failed'); }; fxImg.src = M.fx.atlas;
   }
   const active = () => ready && !failed && (typeof UI === 'undefined' || UI.state.charArt !== false);
@@ -40,7 +43,52 @@ const Sprite = (() => {
   }
 
   // Returns {key, a, b, m, breathe, rot, dy, hip}. `key` identifies the animation state (used for cross-fading between states).
-  function choose(f) {
+  // ---- dark-coat character set (frame names n_<row>_<k>)
+  const use4 = () => !!(M4 && ready4 && (typeof UI === 'undefined' || UI.state.charSet !== 'old'));
+  const FR = n => (M4 && M4.frames[n]) || M.frames[n];
+  const seq4 = (row, ks) => ks.map(k => 'n_' + row + '_' + k);
+  const I4 = seq4('idle', [0, 1, 2, 3, 4, 5, 6, 7, 8]), W4 = seq4('walk', [0, 1, 2, 3, 4, 5, 6, 7, 8]), R4 = seq4('run', [0, 1, 2, 3, 4, 5, 6, 7]), D4 = seq4('dash', [0, 1, 2, 3]);
+  const UP4 = seq4('jump', [0, 1, 2, 3]), FALL4 = seq4('jump', [4, 5, 6, 7]).concat(seq4('fall', [0, 1, 2, 3])), HURT4 = seq4('hurt', [0, 1, 2, 3]), DEAD4 = seq4('death', [0, 1, 2, 3, 4, 5]);
+  const ATK4 = {
+    slashH:   { w: ['n_atk1_0', 'n_atk1_1'], a: ['n_atk3_1', 'n_atk3_2'], f: ['n_atk3_3', 'n_atk1_3'] },
+    slashUp:  { w: ['n_atk4_5', 'n_atk1_1'], a: ['n_atk4_0', 'n_atk4_1'], f: ['n_atk2_4', 'n_atk1_3'] },
+    overhead: { w: ['n_atk2_0', 'n_atk2_1'], a: ['n_atk2_2', 'n_atk2_4'], f: ['n_atk2_5', 'n_atk1_3'] },
+    air:      { w: ['n_atk4_0'], a: ['n_atk4_1', 'n_atk4_4'], f: ['n_atk4_1', 'n_jump_5'] }
+  };
+  const SPEC4 = { w: ['n_special_0', 'n_special_1'], a: ['n_special_2', 'n_special_3', 'n_special_5'], f: ['n_special_6', 'n_special_7'] };
+  function choose4(f) {
+    const t = f.animT || 0;
+    if (f.dead || f.st === 'dead') return Object.assign({ key: 'dead' }, sample(DEAD4, clamp((f.stT || 0) / 0.9, 0, 1), false));
+    switch (f.st) {
+      case 'hurt': return Object.assign({ key: 'hurt' }, sample(HURT4, clamp((0.34 - (f.hurtT || 0)) / 0.34, 0, 1), false));
+      case 'dash': return Object.assign({ key: 'dash' }, sample(D4, clamp(1 - (f.dashT === undefined ? 0 : f.dashT) / 0.2, 0, 1), false));
+      case 'rest': return { key: 'rest', a: 'n_land_2', m: 0 };
+      case 'win': return Object.assign({ key: 'win' }, sample(I4, (t * 0.5) % 1, true));
+      case 'heal': return Object.assign({ key: 'heal' }, sample(['n_idle_0', 'n_land_2', 'n_land_2', 'n_idle_0'], clamp((f.stT || 0) / 0.5, 0, 1), false));
+      case 'attack': {
+        const S = ATK4[f.atkStyle] || ATK4.slashH, ph = f.phase || 'w', u = f.atkU || 0;
+        if (ph === 'f' && u > 0.6) return { key: 'attack:f', a: S.f[S.f.length - 1], b: 'n_idle_0', m: sstep((u - 0.6) / 0.4) };
+        return Object.assign({ key: 'attack:' + ph + ':' + (f.combo || 0) }, sample(S[ph], u, false));
+      }
+      case 'special': {
+        const ph = f.phase || 'w', T = ph === 'w' ? 0.4 : ph === 'a' ? 0.2 : 0.3;
+        return Object.assign({ key: 'special:' + ph }, sample(SPEC4[ph], clamp((f.stT || 0) / T, 0, 1), false));
+      }
+    }
+    if (f.blocking) return Object.assign({ key: 'block' }, sample(seq4('block', [0, 1, 2, 3, 4]), clamp((f.blockT === undefined ? 9 : f.blockT) / 0.2, 0, 1), false));
+    if (f.onGround === false) {
+      if (f.vy < -60) return Object.assign({ key: 'rise' }, sample(UP4, clamp((f.jumpT || 0) / 0.4, 0, 1), false));
+      if (f.vy > 520) return { key: 'dive', a: 'n_fall_5', m: 0 };
+      return Object.assign({ key: 'fall' }, sample(FALL4, clamp((f.vy + 60) / 800, 0, 1), false));
+    }
+    if (f._landT > 0) return { key: 'land', a: 'n_land_2', b: 'n_idle_0', m: sstep(1 - f._landT / 0.09) };
+    const sp = Math.abs(f.vx || 0), ph = (((f.runPh || 0) / TAU) % 1 + 1) % 1;
+    if (sp > 190) return Object.assign({ key: 'run', bob: 1 }, sample(R4, ph, true));
+    if (sp > 18) return Object.assign({ key: 'walk', bob: 0.5 }, sample(W4, (ph * 1.6) % 1, true));
+    return Object.assign({ key: 'idle', breathe: true }, sample(I4, (t * 0.75) % 1, true));
+  }
+  const choose = f => use4() ? choose4(f) : chooseOld(f);
+  function chooseOld(f) {
     const t = f.animT || 0;
     if (f.dead || f.st === 'dead') return { key: 'dead', a: 'run16', m: 0, rot: -Math.min(1.5, (f.stT || 0) * 5) * 0.97, dy: Math.min(1, (f.stT || 0) * 4) * 16, hip: true };
     switch (f.st) {
@@ -73,9 +121,9 @@ const Sprite = (() => {
   }
 
   function blit(g, name, alpha) {
-    const F = M.frames[name]; if (!F) return null;
+    const F = FR(name); if (!F) return null;
     const old = g.globalAlpha; if (alpha !== undefined) g.globalAlpha = old * alpha;
-    g.drawImage(img, F.x, F.y, F.w, F.h, -F.px * LU, -F.py * LU, F.w * LU, F.h * LU);
+    g.drawImage(F.n4 ? img4 : img, F.x, F.y, F.w, F.h, -F.px * LU, -F.py * LU, F.w * LU, F.h * LU);
     g.globalAlpha = old; return F;
   }
   function composite(g, c, k) {      // frame A fully, frame B blended on top; whole thing scaled by k (state cross-fade)
@@ -84,6 +132,7 @@ const Sprite = (() => {
   }
 
   // ------------------------------------------------------------------ effects (separate, independently controlled sprites)
+  const RED_FX = /^(crescent|slash)/, PUR_FX = /^(ring74|ring77|orb72|flame59)$/;
   const fxs = [];
   function fx(name, x, y, o) {
     if (!M || !fxReady || !M.fx.items[name]) return null;
@@ -107,6 +156,7 @@ const Sprite = (() => {
     const sc = e.h / it.h * e.s * (1 + e.pop * Math.sin(Math.min(1, k * 3) * Math.PI / 2));
     g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(e.face * sc, e.flipY * sc); g.globalAlpha = Math.min(1, al);
     g.globalCompositeOperation = e.add ? 'lighter' : 'source-over'; g.imageSmoothingQuality = 'high';
+    if (use4()) { if (RED_FX.test(e.name)) g.filter = 'hue-rotate(150deg) saturate(1.35)'; else if (PUR_FX.test(e.name)) g.filter = 'hue-rotate(65deg) saturate(1.2)'; }   // blue slash paintings -> crimson to match the red-scarf character
     g.drawImage(fxImg, it.x, it.y, it.w, it.h, -it.w * e.ax, -it.h * e.ay, it.w, it.h);
     g.restore();
   }
@@ -184,7 +234,7 @@ const Sprite = (() => {
 
   function draw(g, f, dt) {
     track(f, dt);
-    const c = choose(f), F = M.frames[c.a]; if (!F) return false;
+    const c = choose(f), F = FR(c.a); if (!F) return false;
     f._frame = c.a;
     // cross-fade between animation states (hides the pop at every transition)
     const sp = f._sp || (f._sp = { key: c.key, prev: null, t: 1 });
@@ -197,7 +247,7 @@ const Sprite = (() => {
     if (f.alpha !== undefined && f.alpha < 1) g.globalAlpha = Math.max(0, f.alpha);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (c.breathe) g.scale(1, 1 + 0.012 * Math.sin((f.animT || 0) * 2.3));
-    if (c.bob) { const hA = F.hh, hB = c.b && M.frames[c.b] ? M.frames[c.b].hh : hA; g.translate(0, ((hA + (hB - hA) * (c.m || 0)) - 212) * LU * 0.4); const bp = (f.runPh || 0); g.translate(0, -Math.abs(Math.sin(bp * (c.bob === 1 ? 1 : 1.6))) * 2.2 * c.bob); const ln = clamp((f.vx || 0) * f.face / 320, 0, 1) * 0.05; g.translate(0, -30); g.rotate(ln); g.translate(0, 30); }
+    if (c.bob) { const hA = F.hh, hB = c.b && FR(c.b) ? FR(c.b).hh : hA; g.translate(0, ((hA + (hB - hA) * (c.m || 0)) - (F.n4 ? (M4.frames.n_idle_0.hh) : 212)) * LU * 0.4); const bp = (f.runPh || 0); g.translate(0, -Math.abs(Math.sin(bp * (c.bob === 1 ? 1 : 1.6))) * 2.2 * c.bob); const ln = clamp((f.vx || 0) * f.face / 320, 0, 1) * 0.05; g.translate(0, -30); g.rotate(ln); g.translate(0, 30); }
     if (c.hip) { g.translate(0, -28 + (c.dy || 0)); g.rotate(c.rot || 0); g.translate(0, 28); }
     else { if (c.dy) g.translate(0, c.dy); if (c.rot) { g.translate(0, -30); g.rotate(c.rot); g.translate(0, 30); } }
     if (sp.prev && sp.t < 1) { composite(g, sp.prev); composite(g, sp.cur, sp.t); } else composite(g, sp.cur);
@@ -215,7 +265,7 @@ const Sprite = (() => {
   }
 
   function drawFrame(g, name, x, y, face, sc) {   // still frame for dash after-images
-    if (!M || !M.frames[name]) return false;
+    if (!M || !FR(name)) return false;
     g.save(); g.translate(x, y); g.scale(face * sc, sc); g.imageSmoothingQuality = 'high'; blit(g, name); g.restore(); return true;
   }
 
