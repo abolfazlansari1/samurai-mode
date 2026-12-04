@@ -205,3 +205,9 @@ body.ki-full .b-special { background: radial-gradient(circle at 35% 28%, rgba(25
   #map-canvas { width: min(560px, 62vw); } .panel.mappanel { gap: 6px; padding: 8px 14px; } .panel.mappanel h2 { display: none; }
   .ups { display: grid; grid-template-columns: 1fr 1fr; } .panel.rest:has(#rest-offer:not(.hidden)) { width: min(620px, 80vw); }
 }
+
+/* painted action icons (cut from the art sheet) */
+.btn .ico { width: 86%; height: 86%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
+.b-attack .ico { width: 92%; height: 92%; }
+.b-special:not(.x) .ico { opacity: 0.85; }
+body.ki-full .b-special .ico { filter: drop-shadow(0 0 6px rgba(255,210,74,0.9)); opacity: 1; }

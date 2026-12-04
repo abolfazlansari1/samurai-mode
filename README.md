@@ -41,3 +41,7 @@ Builds are signed with the key in `keystore/` and `versionCode` equals the CI ru
 
 ## Painted world props (art sheet)
 `tools/cut_sheet.py` cuts the concept sheet (VFX, props, bosses, UI, items, hero) into `art/sheet_cut/`. `tools/build_props_atlas.py` packs the props into `www/assets/world/props_atlas.png` + `www/js/props_manifest.js`; `www/js/props.js` draws them (torii, lanterns, trees, bamboo, rocks, banners) behind all fighters, per theme, tinted to match the night palette. Decoration only, no collision.
+
+## Bosses and HUD icons (reference sheets 3 and 4)
+`tools/cut_all.py` cuts a composite sheet into every connected sprite (`art/ref3/A`, `art/ref3/B`). `tools/build_boss_atlas.py` builds `www/assets/boss/bosses.png`; `www/js/bosses.js` animates the four painted bosses as puppets (lean, squash/stretch, lunge) from the existing boss state machine. Hitboxes and attack timing are unchanged. If the atlas fails or "Painted character art" is off, the procedural rig is used. Action buttons use painted icons from `www/assets/ui/`.
+Not used: the sheets contain no animation frames for regular enemies (about 45 px tall, too small), so those stay procedural.

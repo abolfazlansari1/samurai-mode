@@ -60,7 +60,7 @@
   }
   function floater(x, y, text, col, size) { G.fl.push({ x, y, vy: -46, life: 0.9, max: 0.9, text, col: col || '#fff', size: size || 20 }); }
   function slashArc(f, style, col, big) {
-    if (f === G.p && Sprite.active() && Sprite.slash(f, style, big)) return;
+    if ((f === G.p || f.boss) && Sprite.active() && Sprite.slash(f, style, big)) return;
     G.arcs.push({ x: f.x + f.face * 18 * f.scale, y: f.y - 72 * f.scale, face: f.face, style, col, r: (big ? 96 : 78) * f.scale, life: 0.2, max: 0.2 });
   }
   function addShake(v) { if (UI.S.shake) G.shake = Math.min(14, Math.max(G.shake, v)); }
@@ -1295,7 +1295,7 @@
     g.fillStyle = `rgba(0,0,0,${0.35 * (1 - Math.min(0.7, air / 220)) * (f.alpha === undefined ? 1 : f.alpha)})`;
     g.beginPath(); g.ellipse(f.x, SY + 2, 30 * f.scale * (1 - air / 600), 7 * f.scale, 0, 0, 7); g.fill();
     if (f.alpha !== undefined && f.alpha <= 0.02) return;
-    if (!((f === G.p || f === G.menuP) && Sprite.active() && Sprite.draw(g, f, dt))) Rig.draw(g, f, dt, T.rim, T.amb);
+    if (!((f === G.p || f === G.menuP) && Sprite.active() && Sprite.draw(g, f, dt)) && !(f.boss && Bosses.active(f) && Bosses.draw(g, f, dt))) Rig.draw(g, f, dt, T.rim, T.amb);
     // tele glow
     if (f.tele > 0.05) {
       g.save(); g.globalCompositeOperation = 'lighter';
@@ -1869,7 +1869,7 @@
   document.getElementById('btn-pause').addEventListener('pointerdown', e => { e.preventDefault(); pause(); });
   document.getElementById('dialog').addEventListener('pointerdown', () => hideDialog());
   Input.onPause(() => { if (G.mode === 'play') pause(); else if (G.mode === 'pause') resume(); else if (G.mode === 'rest') closeRest(); else if (UI.cur === 'map') { MAPTRAVEL = false; UI.show(G.mode === 'rest' ? 'rest' : 'pause'); } });
-  Sprite.init(); Props.init();
+  Sprite.init(); Props.init(); Bosses.init();
   Input.onAny(() => Sound.init());
   window.addEventListener('pointerdown', () => Sound.init(), { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play') pause(); });
